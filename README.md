@@ -62,11 +62,3 @@ Initial queries download reference tables, protein indices and the relevant scor
 | Structure | ThermoMPNN, RaSP |
 | Genomic | GPN-Star V |
 | Conservation | phyloP30way, phastCons30way, phyloP447way, cactus241way |
-
-Missing scores are handled using training medians and missingness indicators; all-missing inputs are held. The model's output is a research score, not a clinical classification or a calibrated population risk. No claim of a fully independent clinical validation is made.
-
-## Reproducibility and data rights
-
-The frozen model and source-version pins are included; the two dataset commits are fixed in `src/variant_scorer/client.py`. See [implementation notes](docs/IMPLEMENTATION.md). This package contains the runtime and software tests, not the full historical data-acquisition/training pipeline or raw benchmark datasets. The upstream score datasets retain their original licenses and access conditions. Access is limited to users with the appropriate permissions. Do not make the score repository public or redistribute its contents without establishing the applicable rights.
-
-TRUBA users should keep using the existing staged prefetch/SLURM workflow. The standalone client deliberately refuses execution on recognized ARF nodes and SLURM allocations.

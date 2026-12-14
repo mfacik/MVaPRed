@@ -1,460 +1,72 @@
 # MVaPRed
 
-### Missense Variant Pathogenicity Predictor
+**Missense Variant Pathogenicity Predictor**
 
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Genome](https://img.shields.io/badge/Genome-GRCh38-green)
-![Platform](https://img.shields.io/badge/Interface-CLI-lightgrey)
-![Research](https://img.shields.io/badge/Purpose-Research-purple)
+MVaPRed is a research and educational command-line tool for human missense single-nucleotide variants. It integrates 12 complementary score features with a frozen Ridge logistic regression model and beta calibration. It is not a clinically validated diagnostic tool.
 
-MVaPRed is an integrative bioinformatics framework designed to predict the pathogenicity of human missense variants by combining protein language models, evolutionary information, structural stability predictions, amino acid substitution preferences, and genomic conservation features.
+## Scope
 
-The project emphasizes biological interpretability, reference accuracy, reproducibility, and independent performance evaluation.
+- GRCh38, nuclear chromosomes 1–22, X and Y; 1-based genomic coordinates.
+- Validated MANE Select and MANE Plus Clinical coding contexts (MANE v1.5).
+- Genomic SNV, dbSNP rsID (all supported GRCh38 alleles), and VCF / compressed VCF input.
+- Separate transcript/protein results, native component scores, HOLD/missing states, model score and provenance.
+- On-demand, checksum-verified data retrieval with a local cache; no model training at query time.
 
-> **Development Status:** MVaPRed is currently under active development. Final model training, benchmarking, and software distribution are pending.
+## Installation
 
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Objectives](#objectives)
-- [Predictive Features](#predictive-features)
-- [Reference Harmonization](#reference-harmonization)
-- [Dataset Development](#dataset-development)
-- [Methodology](#methodology)
-- [System Architecture](#system-architecture)
-- [Benchmark Results](#benchmark-results)
-- [Installation and Usage](#installation-and-usage)
-- [Dependencies](#dependencies)
-- [Data Availability](#data-availability)
-- [Reproducibility](#reproducibility)
-- [Development Roadmap](#development-roadmap)
-- [Contributors](#contributors)
-- [Acknowledgements](#acknowledgements)
-- [License](#license)
-- [Disclaimer](#disclaimer)
-
----
-
-## Overview
-
-Missense variants can influence protein structure, stability, molecular function, and biological activity. Their pathogenic consequences cannot always be explained through a single computational method.
-
-MVaPRed aims to integrate complementary biological and computational information into a unified pathogenicity prediction framework.
-
-Rather than relying on existing ensemble pathogenicity predictors as input features, MVaPRed combines individual predictive methods and biological descriptors.
-
-The framework is designed for human missense single-nucleotide variants (SNVs) using the GRCh38 human reference genome.
-
----
-
-## Objectives
-
-- Develop an integrated missense variant pathogenicity prediction framework.
-- Combine complementary sequence, evolutionary, structural, and genomic features.
-- Establish reliable genomic, transcript, and protein reference mappings.
-- Preserve original prediction scores and source provenance.
-- Minimize training and benchmark data leakage.
-- Evaluate alternative statistical and machine learning approaches.
-- Perform independent and temporal external validation.
-- Provide a lightweight command-line application.
-- Ensure reproducibility throughout data acquisition, processing, model development, and evaluation.
-
----
-
-## Predictive Features
-
-MVaPRed currently integrates the following candidate predictive features.
-
-| Feature | Category | Biological Information |
-| --- | --- | --- |
-| ESM1b | Protein language model | Protein sequence compatibility |
-| GEMME | Evolutionary modeling | Evolutionary sequence constraints |
-| MutationAssessor r4 | Functional prediction | Evolutionary conservation and functional specificity |
-| PROVEAN | Sequence-based prediction | Homology-based effects of amino acid substitutions |
-| ThermoMPNN | Structural prediction | Mutation-induced protein stability changes |
-| DeMaSk AASM | Substitution matrix | Amino acid substitution preferences |
-| GPN-Star V | Genomic language model | Genomic sequence-based variant effects |
-| phyloP30way | Evolutionary conservation | Conservation and acceleration across species |
-| phastCons30way | Evolutionary conservation | Probability of evolutionary conservation |
-| phyloP447way | Evolutionary conservation | Comparative genomic conservation and acceleration |
-| cactus241way | Comparative genomics | Evolutionary alignment-derived information |
-
-Existing ensemble pathogenicity predictors are excluded from the input feature panel. Selected ensemble predictors may instead be used as external benchmark comparators.
-
-Original feature values are preserved during data acquisition. Feature transformations, normalization, and model-specific processing will be determined during model development.
-
----
-
-## Reference Harmonization
-
-Accurate reference harmonization is a fundamental component of MVaPRed.
-
-The framework integrates reference information from:
-
-- GRCh38
-- MANE
-- Ensembl
-- RefSeq
-- UniProt
-- AlphaFold Protein Structure Database
-- Historical reference releases
-
-MANE Select and MANE Plus Clinical transcripts are prioritized while relevant alternative transcript and protein isoform relationships are retained for reference review.
-
-Reference validation includes:
-
-- Genomic coordinate verification
-- Reference and alternate allele validation
-- Transcript version verification
-- Coding sequence reconstruction
-- Strand-aware codon translation
-- Amino acid substitution validation
-- Protein sequence identity verification
-- Protein isoform identification
-- Historical reference reconciliation
-- Source version and score provenance tracking
-
-Scores associated with incompatible or unresolved references are not automatically transferred between proteins or isoforms.
-
-Missing scores are distinguished from valid numerical zero values.
-
----
-
-## Dataset Development
-
-Dataset development is designed to support reliable model training and independent performance evaluation.
-
-### Data Sources
-
-The principal clinical and population resources include:
-
-- ClinVar
-- gnomAD
-- Predictor-specific training datasets
-- Published validation datasets
-- Published benchmark datasets
-- Historical clinical variant records
-
-Clinical classification and population allele frequency information will be evaluated using predefined selection criteria.
-
-Population frequency alone will not be treated as definitive evidence of pathogenicity or benignity.
-
-### Dataset Design
-
-Three complementary datasets are planned.
-
-| Dataset | Purpose |
-| --- | --- |
-| Strict Independent Dataset | Independent performance evaluation following documented exposure checks |
-| Development Dataset | Model training, feature selection, and hyperparameter optimization |
-| Temporal External Dataset | Evaluation using a later clinical evidence window |
-
-### Data Leakage Prevention
-
-The dataset preparation strategy includes:
-
-- Collection of original predictor training and evaluation records.
-- Standardization of genomic and protein variant identifiers.
-- Removal of documented overlapping variants where required.
-- Detection of duplicate and conflicting records.
-- Review of gene-level and protein-level dependencies.
-- Temporal separation of development and external evaluation data.
-- Assessment of missing-feature selection bias.
-- Documentation of unresolved exposure evidence.
-
-Unresolved training exposure is not considered proof of independence.
-
----
-
-## Methodology
-
-The MVaPRed development workflow consists of the following stages:
-
-1. Acquisition of original prediction scores and biological reference data.
-2. Genomic, transcript, and protein reference harmonization.
-3. Missense variant identification and validation.
-4. Prediction score retrieval and verification.
-5. Missing-score investigation and source reconciliation.
-6. Feature integration and numerical preprocessing.
-7. Dataset construction and exposure filtering.
-8. Model training and hyperparameter optimization.
-9. Independent benchmarking and external validation.
-10. Software packaging and distribution.
-
-### Model Development
-
-Alternative statistical and machine learning approaches will be investigated during model development.
-
-Candidate approaches include:
-
-- Logistic regression
-- Ridge regularization
-- LASSO regularization
-- Elastic Net regularization
-- Bayesian approaches
-- Other suitable statistical models
-
-The final model will be selected according to empirical performance, generalization ability, calibration, and reproducibility.
-
-No final model architecture has been selected at this stage.
-
----
-
-## System Architecture
-
-```text
-Original Biological and Computational Resources
-                       |
-                       v
-            Reference Harmonization
-                       |
-                       v
-        Score Acquisition and Validation
-                       |
-                       v
-          Versioned Numerical Indices
-                       |
-                       v
-            Hugging Face Repository
-                       |
-                       v
-              MVaPRed CLI Engine
-                       |
-                       v
-             Feature Integration
-                       |
-                       v
-           Pathogenicity Prediction
-```
-
-Large-scale data preparation and validation are performed using high-performance computing resources.
-
-The intended distribution architecture separates source code from large prediction score resources.
-
-GitHub will host the application source code, documentation, tests, and reproducibility scripts.
-
-Hugging Face will host eligible versioned data resources, numerical score indices, reference information, and associated metadata.
-
-The command-line application is intended to retrieve required data resources on demand and support local caching.
-
----
-
-## Benchmark Results
-
-> Benchmarking is currently pending. Results will be published following completion of model development and independent evaluation.
-
-### Evaluation Metrics
-
-The planned evaluation includes:
-
-- Area Under the ROC Curve (ROC-AUC)
-- Area Under the Precision-Recall Curve (PR-AUC)
-- Matthews Correlation Coefficient (MCC)
-- Accuracy
-- Balanced Accuracy
-- Sensitivity
-- Specificity
-- Precision
-- F1 Score
-- Brier Score
-- Probability Calibration
-
-### Independent Benchmark
-
-*Results pending.*
-
-### Temporal External Benchmark
-
-*Results pending.*
-
-### Comparison with Existing Predictors
-
-*Results pending.*
-
-### Feature Ablation Analysis
-
-*Results pending.*
-
-### Model Calibration
-
-*Results pending.*
-
----
-
-## Installation and Usage
-
-Installation instructions will be provided with the first software release.
-
-The planned command-line interface will support:
-
-- Genomic coordinate input
-- Reference SNP identifier (rsID) input
-- Variant Call Format (VCF) input
-- Batch variant annotation
-- Automated data retrieval
-- Local data caching
-- Structured prediction outputs
-
-### Planned Usage Examples
-
-The following commands illustrate the intended interface and are not yet released.
-
-#### Genomic Variant
+Python 3.10 or 3.11 is recommended. This compatibility update targets native Windows as well as Linux and macOS; native Windows scoring was demonstrated for rs334 and rs63750264; the latest report-format update has not yet been tested on Windows. The only third-party runtime dependencies are NumPy and SciPy. Use a virtual environment on your own computer (not a TRUBA login node):
 
 ```bash
-python mvapred.py --variant "chr7:140753336:A:T"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 ```
 
-#### rsID
+For native Windows with Conda (Command Prompt / VS Code terminal):
+
+```bat
+conda create -n mvapred310 python=3.10 pip -y
+conda activate mvapred310
+python -m pip install --only-binary=:all: -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+Do not convert pinned files to CRLF; `.gitattributes` preserves LF for hash-checked sources and configuration files.
+
+## Quick start
+
+The [data repository](https://huggingface.co/datasets/mfacik/MVaPRED_datasets) is private. Authorized users need an HF read token. Use `--prompt-token` to enter it securely for a run, or supply `HF_TOKEN` through your environment. Do not put tokens in Git or in command-line arguments.
 
 ```bash
-python mvapred.py --rsid rs121913529
+python mvapred.py --assembly GRCh38 --prompt-token --rsid rs334
+python mvapred.py --assembly GRCh38 --prompt-token --variant chr11:5227002:T:A
+python mvapred.py --assembly GRCh38 --prompt-token --vcf variants.vcf
 ```
 
-#### VCF File
+For repeated queries after the required data and rsID resolution are cached:
 
 ```bash
-python mvapred.py --vcf input.vcf --output results.tsv
+python mvapred.py --assembly GRCh38 --offline --rsid rs334
 ```
 
-#### Version Information
+Each successful run creates a unique folder under `results/` with `summary.txt` (readable report), `results.csv` (UTF-8 BOM, semicolon-separated, one row per context or held/unsupported allele), and `results.jsonl` (full provenance and original numeric values). CSV and TXT display numeric component scores or Missing for absent missense scores; technical score status codes and full provenance remain in JSONL. The console prints a concise summary and paths. Use `--output-dir results/online` to choose the parent folder, or `--format jsonl` for the original machine-readable standard output. Download messages go to standard error. A failed run does not publish a completed report folder. The default results directory is Git-ignored; never commit private query data. `--offline` fails explicitly if a required cached file is absent. Missing biological scores are distinct from unavailable or corrupted files.
 
-```bash
-python mvapred.py --version
-```
+Initial queries download reference tables, protein indices and the relevant score shards; this is not a remote compute API and is not download-free. The client limits new manifest/score downloads to 1 GiB per invocation and reuses completed cache files on later invocations. Up to 1,000 supported alleles per invocation; split larger inputs. VCF input is assumed GRCh38 as explicitly declared by the command. No raw score data, token or patient VCF belongs in this source repository.
 
----
+## Features
 
-## Dependencies
+| Category | Score sources |
+|---|---|
+| Protein | ESM1b, GEMME, MutationAssessor r4, PROVEAN (dbNSFP 5.4a), DeMaSk AASM |
+| Structure | ThermoMPNN, RaSP |
+| Genomic | GPN-Star V |
+| Conservation | phyloP30way, phastCons30way, phyloP447way, cactus241way |
 
-MVaPRed is designed around Python and a lightweight scientific computing environment.
+Missing scores are handled using training medians and missingness indicators; all-missing inputs are held. The model's output is a research score, not a clinical classification or a calibrated population risk. No claim of a fully independent clinical validation is made.
 
-| Library | Purpose |
-| --- | --- |
-| Python Standard Library | Core algorithms, file processing, HTTP requests, and command-line operations |
-| NumPy | Numerical operations and score matrices |
-| pandas | Data processing and tabular operations |
-| SciPy | Statistical analysis and optimization |
-| Biopython | Biological sequence analysis and manipulation |
+## Reproducibility and data rights
 
-Final environment requirements will be published with the software release.
+The frozen model and source-version pins are included; the two dataset commits are fixed in `src/variant_scorer/client.py`. See [implementation notes](docs/IMPLEMENTATION.md). This package contains the runtime and software tests, not the full historical data-acquisition/training pipeline or raw benchmark datasets. The upstream score datasets retain their original licenses and access conditions. Access is limited to users with the appropriate permissions. Do not make the score repository public or redistribute its contents without establishing the applicable rights.
 
----
-
-## Data Availability
-
-The project uses publicly available biological resources and published computational prediction datasets, subject to their respective access and licensing conditions.
-
-Processed data resources eligible for redistribution are planned to be hosted on Hugging Face.
-
-The final data repository will include:
-
-- Versioned reference information
-- Numerical prediction score indices
-- Source manifests
-- Data provenance information
-- Integrity checksums
-- Data access documentation
-
-Resources with redistribution restrictions will require appropriate access through their original providers.
-
-The data repository link will be provided upon release.
-
----
-
-## Reproducibility
-
-Reproducibility is a central design principle of MVaPRed.
-
-The project incorporates:
-
-- Version-controlled source code
-- Versioned data sources and configurations
-- SHA-256 integrity verification
-- Deterministic data processing
-- Documented filtering and exclusion criteria
-- Reproducible dataset construction
-- Unit and regression testing
-- Computational audit reports
-- Resource-aware execution
-- Documented software environments
-
-Large-scale computational processing is performed using the TRUBA high-performance computing infrastructure and the SLURM workload manager.
-
----
-
-## Development Roadmap
-
-- [x] Biological resource identification
-- [x] Candidate feature panel design
-- [x] Original score acquisition for the current source set
-- [x] Reference harmonization for the current target scope
-- [x] Missing-score investigation for the current source set
-- [ ] Numerical score index construction
-- [ ] Hugging Face data integration
-- [ ] Command-line interface implementation
-- [ ] Final dataset construction
-- [ ] Model development and optimization
-- [ ] Independent benchmarking
-- [ ] Temporal external validation
-- [ ] Feature ablation analysis
-- [ ] Software documentation
-- [ ] First research release
-
----
-
-## Contributors
-
-MVaPRed is developed as a collaborative bioinformatics research and educational project.
-
-Project contributions include:
-
-- Biological resource investigation
-- Data acquisition and processing
-- Reference harmonization
-- Algorithm development
-- Statistical modeling
-- Benchmark design and evaluation
-- Software development
-- Scientific documentation
-
-Individual contributions will be documented as the project progresses.
-
----
-
-## Acknowledgements
-
-MVaPRed builds upon the research, software, and biological resources developed by the scientific bioinformatics community.
-
-We acknowledge the developers and maintainers of ESM1b, GEMME, MutationAssessor, PROVEAN, ThermoMPNN, DeMaSk, GPN-Star, MANE, Ensembl, RefSeq, UniProt, AlphaFold DB, dbNSFP, ClinVar, gnomAD, and comparative genomic conservation resources.
-
-Computational development and large-scale data processing utilize the TRUBA high-performance computing infrastructure.
-
-A complete bibliography and source-specific attribution list will be provided with the final release.
-
----
-
-## License
-
-The software license will be specified upon release.
-
-Third-party datasets, prediction scores, and biological resources remain subject to their original licensing and redistribution conditions.
-
----
-
-## Disclaimer
-
-MVaPRed is intended for educational and scientific research purposes.
-
-It is not a clinically validated diagnostic tool and should not be used as the sole basis for clinical variant classification, diagnosis, or treatment decisions.
-
----
-
-<p align="center">
-  <strong>MVaPRed</strong><br>
-  Missense Variant Pathogenicity Predictor<br><br>
-  <em>Reference-aware. Reproducible. Biologically informed.</em>
-</p>
+TRUBA users should keep using the existing staged prefetch/SLURM workflow. The standalone client deliberately refuses execution on recognized ARF nodes and SLURM allocations.

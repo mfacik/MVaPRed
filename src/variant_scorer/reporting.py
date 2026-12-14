@@ -1,0 +1,124 @@
+"""Human-readable and machine-readable exports. Standard library only."""
+import csv
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import shutil
+import tempfile
+
+IDENTITY = ('gene', 'gene_id', 'hgnc', 'role', 'refseq_transcript', 'refseq_protein',
+            'ensembl_transcript', 'ensembl_protein', 'strand', 'exon', 'cds_offset_0based',
+            'wt_codon', 'alt_codon', 'change', 'consequence')
+LABELS = {'P_LP_LIKE': 'Pathogenic-like', 'B_LB_LIKE': 'Benign-like'}
+
+
+def columns(features):
+    lead = ('rsid', 'chromosome', 'position_1based', 'ref', 'alt', 'gene', 'change',
+            'model_score', 'classification', 'threshold', 'available_features',
+            'missing_features', 'query_status', 'consequence',
+            'role', 'refseq_transcript', 'refseq_protein')
+    return (*lead, *features,
+            *(f for f in IDENTITY if f not in lead), 'input', 'reason',
+            'base_revision', 'extension_revision', 'model_sha256')
+
+
+def flat_rows(record, features):
+    key = record.get('query', [None] * 4)
+    data = record.get('data_access', {})
+    base = dict(zip(('chromosome', 'position_1based', 'ref', 'alt'), key))
+    base.update(rsid=record.get('rsid_resolution', {}).get('rsid'),
+                input=record.get('input'), query_status=record.get('status'),
+                reason=record.get('reason'))
+    base.update({k: data.get(k) for k in ('base_revision', 'extension_revision', 'model_sha256')})
+    # Retain HOLD, unsupported and noncoding alleles even with no contexts.
+    for ctx in record.get('contexts') or [{}]:
+        m = ctx.get('model', {})
+        row = dict(base, **{k: ctx.get(k) for k in IDENTITY})
+        row.update(model_status=m.get('status'), model_score=m.get('score'),
+                   threshold=m.get('threshold'), classification=LABELS.get(m.get('classification'), m.get('classification')),
+                   available_features=m.get('available_features'),
+                   missing_features=';'.join(m['missing_features']) if 'missing_features' in m else None,
+                   warning=m.get('warning'))
+        scores = ctx.get('scores', {})
+        for f in features:
+            row[f] = scores.get(f, {}).get('score')
+            if row[f] is None and ctx.get('consequence') == 'missense':
+                row[f] = 'Missing'
+        yield row
+
+
+def csv_value(value):
+    # User-supplied text must not become a spreadsheet formula. Numbers stay numbers.
+    if isinstance(value, str) and (value.lstrip().startswith(('=', '+', '-', '@')) or value.startswith(('\t', '\r', '\n'))):
+        return "'" + value
+    return value
+
+
+def display(value):
+    if value is None:
+        return '-'
+    if isinstance(value, float):
+        return format(value, '.8g')
+    # Keep free-form input on one report line.
+    return str(value).replace('\r', r'\r').replace('\n', r'\n').replace('\t', r'\t')
+
+
+def write_text(out, record, rows, features):
+    first = rows[0]
+    key = ':'.join(str(x) for x in record['query']) if 'query' in record else display(first['input'])
+    out.write('\n' + '=' * 78 + '\n')
+    out.write(f"Variant: {key} | rsID: {display(first['rsid'])}\n")
+    if first['query_status'] != 'MISSENSE_CONTEXTS':
+        out.write(f"Status: {display(first['query_status'])}\n")
+    if first['reason']:
+        out.write(f"Reason: {display(first['reason'])}\n")
+    for row in rows:
+        if row['consequence'] is None:
+            continue
+        out.write(f"\n{display(row['gene'])} | {display(row['change'])} | {display(row['role'])}\n")
+        out.write(f"Transcript: {display(row['refseq_transcript'])} | Protein: {display(row['refseq_protein'])} | Exon: {display(row['exon'])}\n")
+        out.write(f"Codon: {display(row['wt_codon'])} -> {display(row['alt_codon'])} | Consequence: {display(row['consequence'])}\n")
+        if row['model_status'] is None:
+            continue
+        out.write(f"MVaPRed score: {display(row['model_score'])} | Threshold: {display(row['threshold'])}\n")
+        out.write(f"Prediction: {display(row['classification'])} | Available scores: {display(row['available_features'])}/{len(features)}\n")
+        if row['model_score'] is None:
+            out.write(f"Model status: {display(row['model_status'])}\n")
+        if row['missing_features']:
+            out.write(f"Missing features: {display(row['missing_features'])}\n")
+        out.write('\n' + f"{'Feature':24} {'Score':>16}\n" + '-' * 78 + '\n')
+        for f in features:
+            out.write(f"{f:24} {display(row[f]):>16}\n")
+
+
+def write_reports(records, features, parent):
+    """Publish a unique complete run directory only after all exports succeed."""
+    parent = Path(parent)
+    parent.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')
+    tmp = Path(tempfile.mkdtemp(prefix='.partial-' + stamp + '-', dir=parent))
+    final = tmp.with_name('run_' + tmp.name[len('.partial-'):])
+    counts = dict(queries=0, missense_contexts=0, scored_contexts=0, csv_rows=0)
+    try:
+        with (tmp/'results.jsonl').open('w', encoding='utf-8', newline='\n') as raw, \
+             (tmp/'results.csv').open('w', encoding='utf-8-sig', newline='') as tab, \
+             (tmp/'summary.txt').open('w', encoding='utf-8', newline='\n') as txt:
+            writer = csv.DictWriter(tab, fieldnames=columns(features), delimiter=';')
+            writer.writeheader()
+            txt.write('MVaPRed | GRCh38 | Variant Prediction Report\n')
+            for rec in records:
+                raw.write(json.dumps(rec, allow_nan=False, separators=(',', ':')) + '\n')
+                rows = list(flat_rows(rec, features))
+                for row in rows:
+                    writer.writerow({k: csv_value(row.get(k)) for k in writer.fieldnames})
+                    counts['csv_rows'] += 1
+                    counts['missense_contexts'] += row['consequence'] == 'missense'
+                    counts['scored_contexts'] += row['model_score'] is not None
+                counts['queries'] += 1
+                write_text(txt, rec, rows, features)
+            txt.write('\n' + '=' * 78 + '\nRun totals: ' + ', '.join(f'{k}={v}' for k,v in counts.items()) + '\n')
+        tmp.rename(final)
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    return final, counts

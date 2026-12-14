@@ -1,0 +1,36 @@
+{
+  "index_config": {
+    "path": "configs/audit/stage39a_v1.json",
+    "sha256": "b8340cf1b6919dfddde31ccc7b7926da1a6a0e122733931f68893ad3c82a4500"
+  },
+  "dependencies": {
+    "src/variant_scorer/audit/stage35b0_v1.py": "9a95b02cc836498f8c676e1889e9ba670d3220fed8fb000f6f063029c0911736",
+    "src/variant_scorer/audit/stage37d0_v1.py": "2eb487b02c95ce0bda45c681b453df39cce822852be09b486a4567b54b1d765e",
+    "src/variant_scorer/hpc/resource_guard.py": "bb17c8df69396cd59dfc81f2fc3d6359a78f6aa1b20d90a25b5aabbc0aab8608",
+    "src/variant_scorer/audit/stage32i_rasp.py": "e07f736ec7b88ad7759c2c46832c7dbc6d267e9b880fe2cbfdc1248c1a860db1",
+    "src/variant_scorer/ridge_model_v1.py": "fd11abce50e3b071facd61ed3255f3713766959427dcbeab62f64b09a2263d1a",
+    "src/variant_scorer/rasp_lookup_v1.py": "c342c2d73d9237ed220c8ef869500612cd329c4e9f31c6a3157811bcbed9e52c"
+  },
+  "model": {
+    "path": "output/audits/stage43a_v1/result_7205677/model.json",
+    "sha256": "94bbac0976beabeb95adee75c8cda314ec91ba9c0a382a7a8bdd76a5d3fb979e"
+  },
+  "catalog": {
+    "path": "output/audits/stage43b_v1/result_7205742/rasp_catalog.json.gz",
+    "sha256": "5f37b5f91411639c54413687c7b9e3954cdf82daba853a36be1aa465c721e2f5"
+  },
+  "report": {
+    "path": "output/audits/stage43b_v1/result_7205742/report.json",
+    "sha256": "9af49f10c1f8d3062530f329c2d04ad85ab9104b21a5371f0e11087acb267494"
+  },
+  "samples": {
+    "path": "output/audits/stage39a_v1/result_7203545/query_samples.json",
+    "sha256": "5a1eb9f623dd1675ccb9c78fc231f1d906d8b179cefa4877cc71e4928b57d7e6"
+  },
+  "archive": "data/protein/RaSP/source_audit/rasp_preds_alphafold_UP000005640_9606_HUMAN_v2.zip",
+  "development": {
+    "path": "output/audits/stage40c_v1/result_7204004/development_candidates.tsv.gz",
+    "sha256": "cdb6fb061f1b53f277965e3260e10d449a47d979c9e410b5994a28f833939d03",
+    "report_sha256": "598b686f166159c9ca7cfa373c32bcf0744b6678b5e032e57bdf20fcd3325419"
+  }
+}

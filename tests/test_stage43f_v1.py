@@ -5,7 +5,7 @@ from src.variant_scorer.rasp_lookup_v1 import sha,Lookup,fingerprint
 from src.variant_scorer.audit.stage32i_rasp import HEAD
 class PortableTests(unittest.TestCase):
     def setUp(self):
-        self.t=tempfile.TemporaryDirectory();self.root=Path(self.t.name);self.archive=self.root/'raw.zip';self.seq='AC';self.meta={'member':'x.csv','accession':'P12345','fragment':'1','sequence_length':'2','source_origin1':'1','mane_offset0':'0','source_sequence_sha256':hashlib.sha256(b'AC').hexdigest(),'historical_status':'HISTORICAL_EXACT_FULL_CORROBORATED','mapping':'CURRENT_GENE_EXACT_FULL'}
+        self.t=tempfile.TemporaryDirectory();self.root=Path(self.t.name).resolve();self.archive=self.root/'raw.zip';self.seq='AC';self.meta={'member':'x.csv','accession':'P12345','fragment':'1','sequence_length':'2','source_origin1':'1','mane_offset0':'0','source_sequence_sha256':hashlib.sha256(b'AC').hexdigest(),'historical_status':'HISTORICAL_EXACT_FULL_CORROBORATED','mapping':'CURRENT_GENE_EXACT_FULL'}
         raw=','.join(HEAD)+'\nP12345,AF-P12345-F1-model_v2,A,AC,A1C,0,0,0.5,1.00000000000000001,0\nP12345,AF-P12345-F1-model_v2,A,AC,C2A,0,0,0.5,-0.25,0\n'
         with zipfile.ZipFile(self.archive,'w') as z:z.writestr('x.csv',raw)
         rec={'P':{'sha256':hashlib.sha256(b'AC').hexdigest(),'members':[self.meta]}};self.cat=self.root/'old.gz'

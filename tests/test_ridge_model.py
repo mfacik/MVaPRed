@@ -141,4 +141,7 @@ class RidgeModelTests(unittest.TestCase):
             predict(self.model, np.zeros((1, 11)))
         with self.assertRaises(ValueError):
             score_one(self.model, {'NotAFeature': 1.0})
-if __name
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -3,7 +3,7 @@ import argparse, bisect, collections, functools, gzip, json, math, re, socket
 from pathlib import Path
 import numpy as np
 
-# audit helpers: b = constants and checks (AA, LENS, req, rows, CODE), d = reference loading and variant mapping
+# audit helpers: b = constants and checks (AA, LENS, req, rows, CODE), d = reference loading and variant mapping.
 from .audit import stage35b0_v1 as b, stage37d0_v1 as d
 from .rasp_lookup_v1 import Lookup, fingerprint, sha
 from .ridge_model_v1 import score_one

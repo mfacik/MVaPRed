@@ -9,20 +9,21 @@ import tempfile
 IDENTITY = ('gene', 'gene_id', 'hgnc', 'role', 'refseq_transcript', 'refseq_protein',
             'ensembl_transcript', 'ensembl_protein', 'strand', 'exon', 'cds_offset_0based',
             'wt_codon', 'alt_codon', 'change', 'consequence')
-LABELS = {'P_LP_LIKE': 'Pathogenic-like', 'B_LB_LIKE': 'Benign-like'}
+LABELS = {k: 'P/LP (binary group)' for k in ('P_LP_LIKE', 'LP_P')}
+LABELS.update({k: 'B/LB (binary group)' for k in ('B_LB_LIKE', 'B_LB')})
 
 
 def columns(features):
     lead = ('rsid', 'chromosome', 'position_1based', 'ref', 'alt', 'gene', 'change',
             'model_score', 'classification', 'threshold', 'available_features',
             'model_mode', 'evidence', 'evidence_lr', 'evidence_lr_ci95', 'evidence_interval',
-            'evidence_support_count', 'evidence_support_groups', 'region_groups',
+            'evidence_support_count', 'evidence_support_groups', 'evidence_extrapolation', 'evidence_interpretation', 'region_groups',
             'missing_features', 'query_status', 'consequence',
             'role', 'refseq_transcript', 'refseq_protein')
     return (*lead, *features,
             *(f for f in IDENTITY if f not in lead), 'input', 'reason',
             'base_revision', 'extension_revision', 'model_sha256', 'source_job',
-            'protein_position', 'mane_crossrefs', 'uniprot_crossrefs')
+            'protein_position', 'mane_crossrefs', 'uniprot_crossrefs', 'clinical_revision', 'adaptive_profile_sha256')
 
 
 def flat_rows(record, features):
@@ -32,7 +33,7 @@ def flat_rows(record, features):
     base.update(rsid=record.get('rsid_resolution', {}).get('rsid'),
                 input=record.get('input'), query_status=record.get('status'),
                 reason=record.get('reason'))
-    base.update({k: data.get(k) for k in ('base_revision', 'extension_revision', 'model_sha256', 'source_job')})
+    base.update({k: data.get(k) for k in ('base_revision', 'extension_revision', 'model_sha256', 'source_job', 'clinical_revision', 'adaptive_profile_sha256')})
     # Retain HOLD, unsupported and noncoding alleles even with no contexts.
     for ctx in record.get('contexts') or [{}]:
         m = ctx.get('model', {})
@@ -44,7 +45,7 @@ def flat_rows(record, features):
                    warning=m.get('warning'))
         # Clinical evidence is separate from the binary label and from known clinical truth.
         row['model_mode'] = m.get('mode')
-        for k in ('evidence', 'evidence_lr', 'evidence_support_count', 'evidence_support_groups'):
+        for k in ('evidence', 'evidence_lr', 'evidence_support_count', 'evidence_support_groups', 'evidence_extrapolation', 'evidence_interpretation'):
             row[k] = m.get(k)
         for k in ('evidence_lr_ci95', 'evidence_interval'):
             row[k] = json.dumps(m[k]) if m.get(k) is not None else None
@@ -93,10 +94,16 @@ def write_text(out, record, rows, features):
         if row['model_status'] is None:
             continue
         out.write(f"MVaPRed score: {display(row['model_score'])} | Threshold: {display(row['threshold'])}\n")
-        out.write(f"Prediction: {display(row['classification'])} | Available scores: {display(row['available_features'])}/{len(features)}\n")
-        if row['model_mode']:
+        out.write(f"Binary prediction: {display(row['classification'])} | Available scores: {display(row['available_features'])}/{len(features)}\n")
+        if row['model_mode'] and row['model_mode'] != 'LEGACY':
             out.write(f"Model mode: {display(row['model_mode'])} | Research evidence: {display(row['evidence'])}\n")
             out.write(f"Likelihood ratio: {display(row['evidence_lr'])} | 95% interval: {display(row['evidence_lr_ci95'])} | Support: {display(row['evidence_support_count'])}\n")
+        if row['evidence_interpretation']:
+            out.write(f"Research interpretation: {display(row['evidence_interpretation'])}\n")
+        if row['model_mode'] == 'LEGACY':
+            out.write('Model mode: LEGACY (original pinned model)\n')
+        if row['evidence_extrapolation']:
+            out.write('Evidence note: pooled interval; score outside the observed B calibration range.\n')
         if row['region_groups']:
             out.write(f"Region groups: {display(row['region_groups'])}\n")
         if row['mane_crossrefs']:

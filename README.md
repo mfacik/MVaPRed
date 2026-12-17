@@ -11,8 +11,8 @@ The scoring framework combines a curated database of precomputed variant scores 
 - Human missense SNVs on GRCh38, chromosomes 1–22, X and Y, using 1-based genomic coordinates.
 - Genomic variant, dbSNP rsID, VCF and compressed VCF input.
 - Transcript-specific consequences in validated MANE Select and MANE Plus Clinical contexts (MANE v1.5).
-- Twelve component scores, binary benign-like/pathogenic-like predictions, and separate research likelihood-ratio evidence levels in the clinical panel.
-- Checksum-verified local clinical score panel and a separately pinned remote score client with a local cache. Scores from the two releases are not mixed.
+- Twelve component scores, binary B/LB versus LP/P research predictions, and separate research likelihood-ratio evidence levels in the clinical panel.
+- Checksum-verified clinical score shards from a pinned Hugging Face commit, with a local cache. The original broad-coverage model is separately available through the explicit legacy option; scores from the releases are not mixed.
 - Available verified Region Atlas groups, including protein domains, functional sites, motifs and disorder, in the clinical panel.
 - Separate results for distinct transcript and protein contexts, with source provenance and explicit missing values.
 
@@ -127,17 +127,21 @@ scores; ALL12 requires all twelve.
 | C | ALL12 | 5,721 | 0.7738 | 0.9873 | 0.9622 | 0.8094 | 0.8280 | 0.9857 | 0.8898 |
 
 The exact aggregate values are in [benchmark metrics](models/clinical/benchmark_metrics.json).
-These are not per-variant confidence estimates. The default remotely backed client
-retains its original pinned model and does not inherit these newer benchmark results.
+These are not per-variant confidence estimates. The default client uses these clinical models. The separately selectable legacy model does not inherit these benchmark results.
 
 ### Four-Class Evaluation and Research Evidence
 
 The B/LB/LP/P four-class experiments did not pass the predefined development
 gate (macro F1: 0.429 for ANY_SCORE, 0.442 for ALL12). They are not promoted
 to clinical classification. The binary Ridge and beta calibration are retained.
-The supplemental likelihood-ratio evidence levels and their intervals are
-reported separately. A score of 0.99 or higher does not imply stronger evidence:
-the highest bin had insufficient support. See [the final experiments](docs/FINAL_EXPERIMENTS.md).
+The research likelihood-ratio evidence levels and their intervals are reported
+separately from binary predictions. The adaptive calibration pools adjacent
+B-only score intervals to obtain minimum support and ordered LR strength.
+The upper intervals include scores up to 1.0, with an explicit extrapolation
+flag for scores outside the observed development range. An interval below the
+supporting threshold is unresolved research evidence, not a clinical label.
+See [adaptive evidence results](docs/ADAPTIVE_EVIDENCE.md) and [the preceding
+experiments](docs/FINAL_EXPERIMENTS.md).
 
 ### Comparative Benchmark
 
@@ -186,7 +190,7 @@ python -m unittest discover -s tests -v
 
 ## Usage and Output
 
-The MVaPRed [data repository](https://huggingface.co/datasets/mfacik/MVaPRED_datasets) is hosted on Hugging Face and requires an authorized read token. Authentication is provided through the `--prompt-token` argument or the `HF_TOKEN` environment variable.
+The MVaPRed [data repository](https://huggingface.co/datasets/mfacik/MVaPRED_datasets) is hosted on Hugging Face. The default clinical panel is publicly accessible at a checksum-pinned commit. Optional authentication is provided through `--prompt-token` or `HF_TOKEN` if access restrictions change.
 
 ### Variant Input
 
@@ -194,13 +198,13 @@ MVaPRed supports individual genomic variants, dbSNP identifiers, and batch queri
 
 ```bash
 # Query by dbSNP identifier
-python mvapred.py --assembly GRCh38 --prompt-token --rsid rs334
+python mvapred.py --assembly GRCh38 --rsid rs334
 
 # Query by genomic coordinates
-python mvapred.py --assembly GRCh38 --prompt-token --variant chr11:5227002:T:A
+python mvapred.py --assembly GRCh38 --variant chr11:5227002:T:A
 
 # Batch variant analysis
-python mvapred.py --assembly GRCh38 --prompt-token --vcf variants.vcf
+python mvapred.py --assembly GRCh38 --vcf variants.vcf
 
 # Offline analysis using cached data
 python mvapred.py --assembly GRCh38 --offline --rsid rs334
@@ -210,8 +214,8 @@ Genomic coordinates follow the GRCh38 assembly and use 1-based positioning. Both
 
 ### Verified Clinical Panel
 
-Use the separately staged clinical data directory (175,595 recovered clinical context rows,
-178,201 clinical alleles in the coverage inventory):
+The default clinical panel (175,595 recovered clinical context rows,
+178,201 clinical alleles in the coverage inventory) downloads coverage metadata and only the required chromosome shards. A separately downloaded local copy is optional:
 
 ```bash
 python mvapred.py --benchmark-info
@@ -221,7 +225,7 @@ python mvapred.py --assembly GRCh38 --offline --clinical-release /path/to/mvapre
 Use `--model-mode ALL12` to require all twelve native scores. An allele outside the
 verified clinical panel receives an explicit HOLD. The clinical mode does not use
 the original remote predictor shards or silently fall back to a different model.
-The full MASTER index is not part of the clinical panel.
+The full MASTER index is not part of the clinical panel. For original broad-coverage scoring, explicitly pass `--legacy`; that model is not the model evaluated in the new benchmark.
 See [clinical data scope](docs/CLINICAL_DATA.md).
 
 ### Output Files
@@ -260,9 +264,10 @@ Results are reported separately for each supported transcript and protein contex
 | `--output-dir` | Specifies the output directory |
 | `--format jsonl` | Returns machine-readable results through standard output |
 | `--offline` | Restricts queries to locally cached data |
-| `--prompt-token` | Prompts for secure authentication for the original remote client |
+| `--prompt-token` | Prompts for optional secure authentication |
 | `--clinical-release` | Reads the verified local clinical panel |
-| `--model-mode` | Selects ANY_SCORE or ALL12 in clinical mode |
+| `--model-mode` | Selects ANY_SCORE (default) or ALL12 in clinical mode |
+| `--legacy` | Explicitly select the original model and score release |
 | `--benchmark-info` | Displays the clinical models' global and regional aggregate results |
 
 The console provides a concise analysis summary and the locations of the generated output files.

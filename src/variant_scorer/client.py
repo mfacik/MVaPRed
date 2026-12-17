@@ -178,7 +178,9 @@ def main(argv=None):
     ap=argparse.ArgumentParser(description='MVaPRed educational GRCh38 missense scoring; Windows/Linux/macOS/WSL')
     ap.add_argument('--assembly', choices=['GRCh38'])
     ap.add_argument('--benchmark-info', action='store_true', help='Print validated clinical-model cohort metrics (no data retrieval)')
-    ap.add_argument('--clinical-release', type=Path, help='Use the verified local clinical panel instead of the original remote score store')
+    backend = ap.add_mutually_exclusive_group()
+    backend.add_argument('--clinical-release', type=Path, help='Use an extracted verified clinical panel instead of downloading its shards')
+    backend.add_argument('--legacy', action='store_true', help='Explicitly use the original broad-coverage pinned model and data')
     ap.add_argument('--model-mode', choices=['ANY_SCORE', 'ALL12'], help='Clinical panel model (default: ANY_SCORE)')
     ap.add_argument('--offline', action='store_true', help='No network access; use verified cache only')
     ap.add_argument('--prompt-token', action='store_true', help='Enter a private-repository read token without displaying it')
@@ -188,15 +190,15 @@ def main(argv=None):
     g.add_argument('--variant', action='append');g.add_argument('--rsid', action='append');g.add_argument('--vcf')
     a=ap.parse_args(argv)
     if a.benchmark_info:
-        if a.variant or a.rsid or a.vcf or a.clinical_release or a.model_mode:
+        if a.variant or a.rsid or a.vcf or a.clinical_release or a.model_mode or a.legacy:
             ap.error('--benchmark-info is a standalone metadata command')
         from .clinical_panel import benchmark_info
         print(json.dumps(benchmark_info(), indent=2, allow_nan=False))
         return
     if not a.assembly or not (a.variant or a.rsid or a.vcf):
         ap.error('--assembly and one variant input are required')
-    if a.model_mode and not a.clinical_release:
-        ap.error('--model-mode requires --clinical-release')
+    if a.model_mode and a.legacy:
+        ap.error('--model-mode is only for the clinical model')
     if a.clinical_release:
         a.clinical_release = a.clinical_release.resolve()
     if a.vcf: a.vcf=Path(a.vcf).resolve()
@@ -222,11 +224,16 @@ def main(argv=None):
                 req(len(raw)<=1000,'Batch limit 1000 valid alleles; split file')
         req(len(raw)<=1000,'Batch limit 1000 alleles; split file')
         if not raw: return
-        if a.clinical_release:
+        if not a.legacy:
             # New clinical models must receive the exact recovered panel scores.
             # Never silently substitute scores from the original remote release.
             from .clinical_panel import ClinicalPanel
-            panel = ClinicalPanel(a.clinical_release, a.model_mode or 'ANY_SCORE')
+            if a.clinical_release:
+                panel = ClinicalPanel(a.clinical_release, a.model_mode or 'ANY_SCORE')
+            else:
+                from .clinical_remote import ClinicalRemote
+                remote = ClinicalRemote(CACHE, a.offline, token, Budget())
+                panel = ClinicalPanel(remote.root, a.model_mode or 'ANY_SCORE', remote)
             matches = panel.query_many(k for k, _ in raw)
             for k, rs in raw:
                 out = dict(matches[k])
@@ -237,6 +244,12 @@ def main(argv=None):
         with Client(token,a.offline) as e:
             for k,rs in raw:
                 out=e.query(k);out['data_access']=e.provenance()
+                out['data_access']['dataset'] = 'original_pinned_release'
+                for context in out.get('contexts', []):
+                    model = context.get('model')
+                    if model:
+                        model['classification'] = {'P_LP_LIKE':'LP_P','B_LB_LIKE':'B_LB'}.get(model.get('classification'))
+                        model['mode'] = 'LEGACY'
                 if rs:out['rsid_resolution']={k:v for k,v in rs.items() if k!='variants'}
                 yield out
     folder, counts = write_reports(records(), local.FEATURES, output_dir)

@@ -176,14 +176,29 @@ def rsid_keys(rs, offline):
 
 def main(argv=None):
     ap=argparse.ArgumentParser(description='MVaPRed educational GRCh38 missense scoring; Windows/Linux/macOS/WSL')
-    ap.add_argument('--assembly', required=True, choices=['GRCh38'])
+    ap.add_argument('--assembly', choices=['GRCh38'])
+    ap.add_argument('--benchmark-info', action='store_true', help='Print validated clinical-model cohort metrics (no data retrieval)')
+    ap.add_argument('--clinical-release', type=Path, help='Use the verified local clinical panel instead of the original remote score store')
+    ap.add_argument('--model-mode', choices=['ANY_SCORE', 'ALL12'], help='Clinical panel model (default: ANY_SCORE)')
     ap.add_argument('--offline', action='store_true', help='No network access; use verified cache only')
     ap.add_argument('--prompt-token', action='store_true', help='Enter a private-repository read token without displaying it')
     ap.add_argument('--output-dir', type=Path, default=Path('results'), help='Parent directory for a new run folder (default: results)')
     ap.add_argument('--format', choices=['text','jsonl'], default='text', help='Terminal output format; all three files are always saved')
-    g=ap.add_mutually_exclusive_group(required=True)
+    g=ap.add_mutually_exclusive_group()
     g.add_argument('--variant', action='append');g.add_argument('--rsid', action='append');g.add_argument('--vcf')
     a=ap.parse_args(argv)
+    if a.benchmark_info:
+        if a.variant or a.rsid or a.vcf or a.clinical_release or a.model_mode:
+            ap.error('--benchmark-info is a standalone metadata command')
+        from .clinical_panel import benchmark_info
+        print(json.dumps(benchmark_info(), indent=2, allow_nan=False))
+        return
+    if not a.assembly or not (a.variant or a.rsid or a.vcf):
+        ap.error('--assembly and one variant input are required')
+    if a.model_mode and not a.clinical_release:
+        ap.error('--model-mode requires --clinical-release')
+    if a.clinical_release:
+        a.clinical_release = a.clinical_release.resolve()
     if a.vcf: a.vcf=Path(a.vcf).resolve()
     output_dir = a.output_dir.resolve()
     # Do not run this stand-alone internet client on shared ARF nodes. The original
@@ -191,8 +206,8 @@ def main(argv=None):
     req(resource_guard.host_kind(socket.gethostname().split('.')[0])=='unknown' and not os.environ.get('SLURM_JOB_ID'), 'Use the original TRUBA prefetch/compute workflow on HPC')
     os.chdir(Path(__file__).resolve().parents[2])
     token = None if a.offline else os.environ.get('HF_TOKEN')
-    if a.prompt_token and not a.offline: token=getpass.getpass('Hugging Face read token: ')
-    if token: req(token.startswith('hf_') and not any(c.isspace() for c in token),'Invalid HF token format')
+    if a.prompt_token and not a.offline and not a.clinical_release: token=getpass.getpass('Hugging Face read token: ')
+    if token and not a.clinical_release: req(token.startswith('hf_') and not any(c.isspace() for c in token),'Invalid HF token format')
     def records():
         raw=[]
         if a.rsid:
@@ -207,6 +222,18 @@ def main(argv=None):
                 req(len(raw)<=1000,'Batch limit 1000 valid alleles; split file')
         req(len(raw)<=1000,'Batch limit 1000 alleles; split file')
         if not raw: return
+        if a.clinical_release:
+            # New clinical models must receive the exact recovered panel scores.
+            # Never silently substitute scores from the original remote release.
+            from .clinical_panel import ClinicalPanel
+            panel = ClinicalPanel(a.clinical_release, a.model_mode or 'ANY_SCORE')
+            matches = panel.query_many(k for k, _ in raw)
+            for k, rs in raw:
+                out = dict(matches[k])
+                if rs:
+                    out['rsid_resolution'] = {name:v for name,v in rs.items() if name!='variants'}
+                yield out
+            return
         with Client(token,a.offline) as e:
             for k,rs in raw:
                 out=e.query(k);out['data_access']=e.provenance()

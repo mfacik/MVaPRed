@@ -1,0 +1,174 @@
+{
+  "source_job": "7233483",
+  "scope": "clinical panel only; not whole MASTER; no live API in candidate",
+  "counts": {
+    "context_rows": 175595,
+    "missing_cells": 221158,
+    "chr1": 16678,
+    "all12_contexts": 95646,
+    "chr2": 15972,
+    "chr3": 9159,
+    "chr4": 4759,
+    "chr5": 7482,
+    "chr6": 7368,
+    "chr7": 9447,
+    "chr8": 4954,
+    "chr9": 7866,
+    "chr10": 5388,
+    "chr11": 8948,
+    "chr12": 9676,
+    "chr13": 3697,
+    "chr14": 5263,
+    "chr15": 5466,
+    "chr16": 8021,
+    "chr17": 10783,
+    "chr18": 2732,
+    "chr19": 10535,
+    "chr20": 3802,
+    "chr21": 2272,
+    "chr22": 3161,
+    "chrX": 12147,
+    "chrY": 19,
+    "mane_alleles": 171249,
+    "all12_alleles": 95523,
+    "clinical_alleles": 178201,
+    "no_mane_alleles": 6952
+  },
+  "files": [
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_allele_coverage.tsv.gz",
+      "bytes": 1152236,
+      "sha256": "e7c122b0d2318b73d5908d2664e77899ddb85e58cbaa58125cbcbd422636bb53"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr1.tsv.gz",
+      "bytes": 2765124,
+      "sha256": "10cef8a5aa22487a4d35bb4ca991407783dd13fabe0dba0952b441d89fe6fae0"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr10.tsv.gz",
+      "bytes": 964542,
+      "sha256": "546fdd43201d3063dfc67cc4938e83f9195f77e918eb7c093d36b21a6532e643"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr11.tsv.gz",
+      "bytes": 1544480,
+      "sha256": "f1ac2966ba87acffff91a450cc2039361a8d258277b2e1e95dcfd882944bda4a"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr12.tsv.gz",
+      "bytes": 1556170,
+      "sha256": "a438f5c4d82478823f5349a1a69bf5c0ebfe11569a18bcf1696b688d0a642b43"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr13.tsv.gz",
+      "bytes": 578506,
+      "sha256": "ec08f2cb8ad503c16eb8dbcdf46d2620bb3abfd6fb902731b4be28a0fded157a"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr14.tsv.gz",
+      "bytes": 874996,
+      "sha256": "70c572853f5a47c4951540adf3fd23f273e897cfa13a614133ca457422bdf903"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr15.tsv.gz",
+      "bytes": 875461,
+      "sha256": "88de7a3af38db74a292be120d233ecf805331979869088693909d447b6e8c677"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr16.tsv.gz",
+      "bytes": 1398184,
+      "sha256": "86f3d941cb7b887d4d74fe78ca500c7f9274b634ff94b116da555d4ea16d7c8f"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr17.tsv.gz",
+      "bytes": 1778832,
+      "sha256": "89f91885bbe853d88c97d1ebb511fbaf19020dc6b7420e7ff73d672ad174bc41"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr18.tsv.gz",
+      "bytes": 452864,
+      "sha256": "c3b0a63a205903289a20a4d69ae61dc6374ea2c0c590444d111f2e23d2fad40f"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr19.tsv.gz",
+      "bytes": 1802374,
+      "sha256": "022781041127a8e066524b87881df6c2b860b81188be4586fe7a294e85916e0d"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr2.tsv.gz",
+      "bytes": 2382580,
+      "sha256": "8c55a1d5d041c970040e71437fea6787109b4b2716bbbe46158593040d289fc2"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr20.tsv.gz",
+      "bytes": 678889,
+      "sha256": "9030750107036c36a92a19b0afa9d30de9f821b0b21a4e9a3a0784aa20e45cdf"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr21.tsv.gz",
+      "bytes": 366530,
+      "sha256": "9150151fcf23078b725abe3a70b087cd99d4d0482a20d379cc6284cd049b2ff8"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr22.tsv.gz",
+      "bytes": 555153,
+      "sha256": "409424bce0f58c4cc8b9233d4274406147f5dc391fc9473e97d45915b967e375"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr3.tsv.gz",
+      "bytes": 1535729,
+      "sha256": "fa9a2a6db0dafb01d0ecdb858c932bb925dfc81c3fa7d916b812e53d5096711c"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr4.tsv.gz",
+      "bytes": 865304,
+      "sha256": "eeecc4d2e1d2ef84d36b8b74a2bfb1c025337cab6657381e707a9d20e7e81e00"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr5.tsv.gz",
+      "bytes": 1270036,
+      "sha256": "ad9b15d789ce1d5af6dc7137f6e4decfec09b7f077ce987e1ede73ded7a302b4"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr6.tsv.gz",
+      "bytes": 1245252,
+      "sha256": "d90a23518a0e31f3630338290912ddd7e4dd47f21a191eb10623289dbf533fc4"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr7.tsv.gz",
+      "bytes": 1532245,
+      "sha256": "c3b3aa757f5a9142e59c766819d1909f2634123e91427c652eba1de6c4e0dabc"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr8.tsv.gz",
+      "bytes": 861516,
+      "sha256": "95e34411764bd79730762406ffa16ebbcb98c9400d85bad381fdfb933f6035b8"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chr9.tsv.gz",
+      "bytes": 1305471,
+      "sha256": "b53d7daa5d541949ab4f162d41f4b6611e85b8815760aa826ae2b9ca30a3cb64"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chrX.tsv.gz",
+      "bytes": 1867897,
+      "sha256": "60eac76d037a6f24312a66b1644813982ab33fe102f5922bc313fb639e5e18eb"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/clinical_scores/chrY.tsv.gz",
+      "bytes": 4713,
+      "sha256": "af5f05ccba2eca274689ca1886d4ee3f1fd52804b42f9f22e46b76c473affc9b"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/model_ALL12.json",
+      "bytes": 2203,
+      "sha256": "ee64c7c88832b8480b755b1020c207a238533bd7f6be5ba1c9ff596c3a6e85c4"
+    },
+    {
+      "path": "data/derived/master_release_candidate_v1/20261217T111042018601Z/candidate/model_ANY_SCORE.json",
+      "bytes": 2954,
+      "sha256": "4a2b84ff77c9492d3800d39ccd7403367e9526f916d42e5aa8ffcc0e596aded0"
+    }
+  ]
+}

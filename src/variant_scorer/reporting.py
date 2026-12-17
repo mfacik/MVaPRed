@@ -15,11 +15,14 @@ LABELS = {'P_LP_LIKE': 'Pathogenic-like', 'B_LB_LIKE': 'Benign-like'}
 def columns(features):
     lead = ('rsid', 'chromosome', 'position_1based', 'ref', 'alt', 'gene', 'change',
             'model_score', 'classification', 'threshold', 'available_features',
+            'model_mode', 'evidence', 'evidence_lr', 'evidence_lr_ci95', 'evidence_interval',
+            'evidence_support_count', 'evidence_support_groups', 'region_groups',
             'missing_features', 'query_status', 'consequence',
             'role', 'refseq_transcript', 'refseq_protein')
     return (*lead, *features,
             *(f for f in IDENTITY if f not in lead), 'input', 'reason',
-            'base_revision', 'extension_revision', 'model_sha256')
+            'base_revision', 'extension_revision', 'model_sha256', 'source_job',
+            'protein_position', 'mane_crossrefs', 'uniprot_crossrefs')
 
 
 def flat_rows(record, features):
@@ -29,7 +32,7 @@ def flat_rows(record, features):
     base.update(rsid=record.get('rsid_resolution', {}).get('rsid'),
                 input=record.get('input'), query_status=record.get('status'),
                 reason=record.get('reason'))
-    base.update({k: data.get(k) for k in ('base_revision', 'extension_revision', 'model_sha256')})
+    base.update({k: data.get(k) for k in ('base_revision', 'extension_revision', 'model_sha256', 'source_job')})
     # Retain HOLD, unsupported and noncoding alleles even with no contexts.
     for ctx in record.get('contexts') or [{}]:
         m = ctx.get('model', {})
@@ -39,6 +42,15 @@ def flat_rows(record, features):
                    available_features=m.get('available_features'),
                    missing_features=';'.join(m['missing_features']) if 'missing_features' in m else None,
                    warning=m.get('warning'))
+        # Clinical evidence is separate from the binary label and from known clinical truth.
+        row['model_mode'] = m.get('mode')
+        for k in ('evidence', 'evidence_lr', 'evidence_support_count', 'evidence_support_groups'):
+            row[k] = m.get(k)
+        for k in ('evidence_lr_ci95', 'evidence_interval'):
+            row[k] = json.dumps(m[k]) if m.get(k) is not None else None
+        row['protein_position'] = ctx.get('protein_position')
+        for k in ('region_groups', 'mane_crossrefs', 'uniprot_crossrefs'):
+            row[k] = json.dumps(ctx[k], ensure_ascii=False) if k in ctx else None
         scores = ctx.get('scores', {})
         for f in features:
             row[f] = scores.get(f, {}).get('score')
@@ -75,13 +87,22 @@ def write_text(out, record, rows, features):
     for row in rows:
         if row['consequence'] is None:
             continue
-        out.write(f"\n{display(row['gene'])} | {display(row['change'])} | {display(row['role'])}\n")
+        out.write(f"\n{display(row['gene'] or row['gene_id'])} | {display(row['change'])} | {display(row['role'])}\n")
         out.write(f"Transcript: {display(row['refseq_transcript'])} | Protein: {display(row['refseq_protein'])} | Exon: {display(row['exon'])}\n")
         out.write(f"Codon: {display(row['wt_codon'])} -> {display(row['alt_codon'])} | Consequence: {display(row['consequence'])}\n")
         if row['model_status'] is None:
             continue
         out.write(f"MVaPRed score: {display(row['model_score'])} | Threshold: {display(row['threshold'])}\n")
         out.write(f"Prediction: {display(row['classification'])} | Available scores: {display(row['available_features'])}/{len(features)}\n")
+        if row['model_mode']:
+            out.write(f"Model mode: {display(row['model_mode'])} | Research evidence: {display(row['evidence'])}\n")
+            out.write(f"Likelihood ratio: {display(row['evidence_lr'])} | 95% interval: {display(row['evidence_lr_ci95'])} | Support: {display(row['evidence_support_count'])}\n")
+        if row['region_groups']:
+            out.write(f"Region groups: {display(row['region_groups'])}\n")
+        if row['mane_crossrefs']:
+            out.write(f"MANE cross-references: {display(row['mane_crossrefs'])}\n")
+        if row['uniprot_crossrefs']:
+            out.write(f"UniProt cross-references: {display(row['uniprot_crossrefs'])}\n")
         if row['model_score'] is None:
             out.write(f"Model status: {display(row['model_status'])}\n")
         if row['missing_features']:

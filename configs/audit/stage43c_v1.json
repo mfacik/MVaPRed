@@ -6,7 +6,7 @@
   "dependencies": {
     "src/variant_scorer/audit/stage35b0_v1.py": "9a95b02cc836498f8c676e1889e9ba670d3220fed8fb000f6f063029c0911736",
     "src/variant_scorer/audit/stage37d0_v1.py": "2eb487b02c95ce0bda45c681b453df39cce822852be09b486a4567b54b1d765e",
-    "src/variant_scorer/hpc/resource_guard.py": "bb17c8df69396cd59dfc81f2fc3d6359a78f6aa1b20d90a25b5aabbc0aab8608",
+    "src/variant_scorer/hpc/resource_guard.py": "34dc6d4cd87e3ddb276d1907a2eacc8b3a4d7b641f7e3dac3c1fc25bda0283ac",
     "src/variant_scorer/audit/stage32i_rasp.py": "e07f736ec7b88ad7759c2c46832c7dbc6d267e9b880fe2cbfdc1248c1a860db1",
     "src/variant_scorer/ridge_model_v1.py": "fd11abce50e3b071facd61ed3255f3713766959427dcbeab62f64b09a2263d1a",
     "src/variant_scorer/rasp_lookup_v1.py": "c342c2d73d9237ed220c8ef869500612cd329c4e9f31c6a3157811bcbed9e52c"

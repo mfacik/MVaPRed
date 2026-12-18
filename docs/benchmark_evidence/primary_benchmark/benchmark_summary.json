@@ -1,0 +1,113 @@
+{
+  "status": "PRIMARY_HELDOUT_BENCHMARK_COMPLETE_REVIEW_REQUIRED",
+  "independent_of_new_model_training": true,
+  "predictor_training_independence_certified": false,
+  "external_temporal_definition": "post-cutoff first observed in verified snapshots",
+  "main_groups": [
+    "A",
+    "C"
+  ],
+  "training_group": "B",
+  "locks": [
+    {
+      "mode": "ANY_SCORE",
+      "primary_model": "ridge",
+      "prior_architecture_comparator": "ridge",
+      "development_rows": 35807,
+      "development_groups": 5957,
+      "ridge_lambda_candidates": [
+        0.0001,
+        0.001,
+        0.01,
+        0.1
+      ],
+      "ridge_lambda_inner_AP": [
+        0.8003612890695067,
+        0.800400159388623,
+        0.7964092561137979,
+        0.7809828504862396
+      ],
+      "models": {
+        "ridge": {
+          "lambda_ridge": 0.001,
+          "beta": [
+            1.184332379780766,
+            0.6888673255727928,
+            0.443609216306162
+          ],
+          "binary_threshold": 0.3216067396538987,
+          "four_class_thresholds": [
+            1.5840672396484466e-05,
+            0.1273263442255134,
+            0.4408311965013333
+          ]
+        }
+      },
+      "selection_source": "B nested grouped OOF average precision only"
+    },
+    {
+      "mode": "ALL12",
+      "primary_model": "ridge",
+      "prior_architecture_comparator": "ridge",
+      "development_rows": 19523,
+      "development_groups": 4148,
+      "ridge_lambda_candidates": [
+        0.0001,
+        0.001,
+        0.01,
+        0.1
+      ],
+      "ridge_lambda_inner_AP": [
+        0.8356791779078881,
+        0.8358617360192186,
+        0.8349678181544995,
+        0.8285783809261531
+      ],
+      "models": {
+        "ridge": {
+          "lambda_ridge": 0.001,
+          "beta": [
+            1.2017935499091068,
+            0.6939149927716494,
+            0.4802754781590326
+          ],
+          "binary_threshold": 0.41809828134762544,
+          "four_class_thresholds": [
+            3.048819485784514e-05,
+            0.19205977569379384,
+            0.44589280902207745
+          ]
+        }
+      },
+      "selection_source": "B nested grouped OOF average precision only"
+    }
+  ],
+  "skipped": [],
+  "missingness_analysis": {
+    "natural_rows": 826,
+    "controlled_rows": 98,
+    "matched_rows": 4,
+    "mask_seed": 20261217,
+    "random_mask_levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "repeats": 3
+  },
+  "notes": [
+    "Only B trained and selected models. A/C inference is group-disjoint and excludes observed exact prior variant exposure and prior used substitutions.",
+    "Base-predictor training exposure is incompletely certified; A/C are screened holdouts, not proven universal independence.",
+    "Temporal B pre-cutoff polarity verified; four-category labels are current clinical subcategories, not guaranteed historical four-way labels.",
+    "D/E/F/U/T diagnostics exclude all B-connected groups and overlap A/C. They do not participate in model selection.",
+    "Auxiliary analyses are B ALL12 only. Natural missing-score results and controlled masking are separate. Artificial removal uses fixed B-trained ANY_SCORE models and identical A/C complete variants; mask design does not depend on labels. All-hidden variants remain abstentions. No A/C or diagnostic data used for fitting or model selection. No model promoted."
+  ]
+}

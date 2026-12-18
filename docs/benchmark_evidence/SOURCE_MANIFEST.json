@@ -1,0 +1,42 @@
+{
+  "candidate_model_comparison/B_model_ranking.tsv": {
+    "source": "output/audits/master_benchmark_fourclass_v1/20261217T141155186311Z/B_model_ranking.tsv",
+    "sha256": "54f594dc3174d128e33381fc0d55e7ed4c9c65ba237ef57d327443a2b67bbb85"
+  },
+  "candidate_model_comparison/B_strategy_metrics.tsv": {
+    "source": "output/audits/master_benchmark_fourclass_v1/20261217T141155186311Z/B_strategy_metrics.tsv",
+    "sha256": "6511df0647283027c3b740dbac67ef6e133ca33a3d7e822ca14ff40f9025d6a4"
+  },
+  "primary_benchmark/binary.tsv": {
+    "source": "output/audits/master_benchmark_primary_eval_v2/20261217T100115407348Z/binary.tsv",
+    "sha256": "e1e8e40e2979c4a791094ad140c0b77c459430ae6e2859a7c16b89c20487abbf"
+  },
+  "primary_benchmark/four.tsv": {
+    "source": "output/audits/master_benchmark_primary_eval_v2/20261217T100115407348Z/four.tsv",
+    "sha256": "a496f20932357773da126cf0a9fe744591b34319ca99fa17a06cdc008f768d02"
+  },
+  "primary_benchmark/benchmark_summary.json": {
+    "source": "output/audits/master_benchmark_primary_eval_v2/20261217T100115407348Z/benchmark_summary.json",
+    "sha256": "6d4160983b11a5649e878e66b862fdb556aac86413823fdfb401ab914a598acb"
+  },
+  "primary_benchmark/parameters.tsv": {
+    "source": "output/audits/master_benchmark_primary_eval_v2/20261217T100115407348Z/parameters.tsv",
+    "sha256": "5691d5643d82214fc182cce7de0ebb54daa471ad3064db969e5b8f74ac3ca765"
+  },
+  "primary_benchmark/single_predictors.tsv": {
+    "source": "output/audits/master_benchmark_primary_eval_v2/20261217T100115407348Z/single_predictors.tsv",
+    "sha256": "ae3d30aab78928395774c7ce75c713bc3a2c7da47a1addc71f220cba93684d6b"
+  },
+  "primary_benchmark/matched_complete_comparison.tsv": {
+    "source": "output/audits/master_benchmark_primary_eval_v2/20261217T100115407348Z/matched_complete_comparison.tsv",
+    "sha256": "2d0015ec629ddfda2bf99630ab6792b6ca607c733068c45601ad48c0c27b85f7"
+  },
+  "dataset_construction/data_flow_summary.tsv": {
+    "source": "output/audits/master_scores_v1/20261216T113558095312Z/data_flow_summary.tsv",
+    "sha256": "b4c0b213cb17f2561eba235d8d596cf2aa48d2f33c56ce25168e645b05f4d0fa"
+  },
+  "dataset_construction/panel.json": {
+    "source": "output/audits/master_clinical_panel_v1/20261216T202119442860Z/panel.json",
+    "sha256": "1f9df05718d72d1621f655163732e56dc994ae2072c5abcbc67991eb1a12300f"
+  }
+}

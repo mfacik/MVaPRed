@@ -1,0 +1,56 @@
+{
+  "task": "panel",
+  "job": "7226097",
+  "technical_complete": true,
+  "status": "COMPLETE_REVIEW_REQUIRED",
+  "result": {
+    "counts": {
+      "clinical_contexts": 175595,
+      "ESM1b_evidence_rows": 159072,
+      "ESM1b_members_used": 14249,
+      "GEMME_evidence_rows": 148482,
+      "GEMME_members_used": 13577,
+      "MutationAssessor_r4_evidence_rows": 130850,
+      "ThermoMPNN_evidence_rows": 123556,
+      "ThermoMPNN_members_used": 13144,
+      "RaSP_evidence_rows": 215971,
+      "RaSP_members_used": 15271,
+      "strict_all12_contexts": 0,
+      "candidate_all12_contexts": 95640,
+      "written_contexts": 175595,
+      "clinical_alleles": 178201,
+      "clinical_alleles_with_MANE": 171249,
+      "strict_all12_alleles": 0,
+      "candidate_all12_alleles": 95517
+    },
+    "outputs": [
+      {
+        "path": "data/derived/master_clinical_panel_v1/20261216T202119442860Z/panel/allele_coverage_by_label.tsv",
+        "bytes": 152,
+        "sha256": "6e4ca5dc8750f3756d0826db3b8f9e85629bc65b1afe21790c7d41ba35c3a337"
+      },
+      {
+        "path": "data/derived/master_clinical_panel_v1/20261216T202119442860Z/panel/clinical_12_feature_panel.tsv.gz",
+        "bytes": 24710390,
+        "sha256": "9d6dcdc3ae9f6cad6f983feb85897564bbc23dcc73742c1e49a1dad38bf91ca6"
+      },
+      {
+        "path": "data/derived/master_clinical_panel_v1/20261216T202119442860Z/panel/clinical_allele_coverage.tsv.gz",
+        "bytes": 1156767,
+        "sha256": "689a83ed44c85997ecf0b388cb641e0f367c5852d7c70805f8b81de6f723408c"
+      },
+      {
+        "path": "data/derived/master_clinical_panel_v1/20261216T202119442860Z/panel/clinical_native_evidence.tsv.gz",
+        "bytes": 20025509,
+        "sha256": "1486b8783d98648fefaee9ef78a9258efad3f76409b3ad8dfb745ef3c999439d"
+      },
+      {
+        "path": "data/derived/master_clinical_panel_v1/20261216T202119442860Z/panel/coverage_by_label.tsv",
+        "bytes": 4056,
+        "sha256": "212a00817d678b3024aebb96aeb3fecd1584bb0a3e8e7c8235253eeceb65c77f"
+      }
+    ],
+    "limitations": "Candidate values are not model-ready. MA MSA and structural identity reviewed separately; no imputation, training, threshold fitting or exposure exclusion."
+  },
+  "seconds": 914.253
+}

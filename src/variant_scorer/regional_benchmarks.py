@@ -11,6 +11,7 @@ from pathlib import Path
 from .region_taxonomy import FAMILY, DOMAIN, named
 from .model_names import model_name
 
+# Folder with frozen regional benchmark assets and their expected SHA-256 hashes
 ASSETS = Path(__file__).resolve().parents[2] / 'models' / 'clinical'
 METRICS_SHA = '9c3a057f529d0d519a5fb7d60425eebf19bd010cd1e19d11befa66c5056f9316'
 NATIVE_SHA = '3781800f90a1d821906e85dad5c62060ab6feea46bc76d56e4cbf3c9531bcee6'
@@ -18,6 +19,7 @@ LIGAND_SHA = '0d5c81c5f7a3ed8215ae66071387a7af8e4750a9090845532731277568d51f51'
 
 
 def checked(name, expected):
+    # Read an asset file and make sure its SHA-256 matches the pinned hash
     raw = (ASSETS / name).read_bytes()
     if hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError('Regional benchmark checksum mismatch: ' + name)
@@ -26,6 +28,7 @@ def checked(name, expected):
 
 @lru_cache(maxsize=1)
 def extended_metrics():
+    # Load the expanded regional benchmark table and verify the model hash
     data = json.loads(checked('regional_metrics_expanded.json', METRICS_SHA))
     # Check that these results refer to the exact models used by the client.
     from .clinical_panel import MODEL_SHA
@@ -41,6 +44,8 @@ def ligand_index():
     if not (ASSETS / 'ligand_provenance.tsv.gz').exists():
         return None
     raw = gzip.decompress(checked('ligand_provenance.tsv.gz', LIGAND_SHA))
+
+    # Index deduplicated ligand qualifiers by locator, accession, sequence hash, and span
     index = defaultdict(list)
     for row in csv.DictReader(io.StringIO(raw.decode('utf-8')), delimiter='\t'):
         key = (row['native_locator'], row['accession'], row['sequence_sha256'],
@@ -55,10 +60,13 @@ def ligand_index():
 def region_keys(result, supplements=None):
     """Return each distinct benchmark group once, with no provisional matches."""
     keys = set()
+    # Add exact category keys and broader family keys for verified regions
     categories = set(result['verified_categories'])
     keys.update('EXACT:' + cat for cat in categories)
     keys.update('FAMILY:' + family for family, members in FAMILY.items()
                 if categories & members)
+
+    # Enrich each verified tag with native IDs, derived names, and ligand qualifiers
     for tag in result['tags']:
         if tag['verification'] != 'VERIFIED_NATIVE':
             continue
@@ -90,6 +98,7 @@ def region_keys(result, supplements=None):
 @lru_cache(maxsize=1)
 def native_metrics():
     """Read the compact, reportable native ID results with numeric values."""
+    # Parse numeric counts and optional metrics from the TSV table
     text = checked('native_domain_metrics.tsv', NATIVE_SHA).decode('utf-8')
     records = []
     for row in csv.DictReader(io.StringIO(text), delimiter='\t'):
@@ -104,6 +113,7 @@ def native_metrics():
 
 @lru_cache(maxsize=1)
 def benchmark_index():
+    # Combine expanded and native benchmark rows into one (mode, region) lookup table
     data = extended_metrics()
     by_key = defaultdict(list)
     for row in data['rows']:
@@ -118,6 +128,7 @@ def benchmark_index():
 def metrics_for(keys, model):
     """Use the partial-score stratum when the ANY_SCORE model has missing inputs."""
     mode = model['mode']
+    # Switch to the partial-score benchmark subset if ANY_SCORE has fewer than 12 features
     subset = 'ANY_PARTIAL' if mode == 'ANY_SCORE' and model['available_features'] < 12 else mode
     index = benchmark_index()
     rows = []
@@ -125,15 +136,4 @@ def metrics_for(keys, model):
         for raw in index.get((subset, key), []):
             entry = dict(raw)
             entry.update(predictor='MVaPRed', model_mode=mode, model_name=model_name(mode),
-                         benchmark_subset_name=model_name(subset), primary_job=extended_metrics()['primary_job'],
-                         granularity=key.split(':', 1)[0], low_support=raw['support'] != 'REPORTABLE',
-                         scope='Cohort-level performance; overlapping strata; not individual confidence')
-            if 'threshold' in entry and entry['threshold'] != model['threshold']:
-                raise ValueError('Regional benchmark threshold mismatch')
-            # Small strata remain visible by denominator, not as reliable performance.
-            if entry['low_support']:
-                keep = ('mode','cohort','region','n','positive','negative','groups','support',
-                        'predictor','model_mode','model_name','benchmark_subset_name','primary_job','granularity','low_support','scope')
-                entry = {k: entry[k] for k in keep if k in entry}
-            rows.append(entry)
-    return rows
+                         benchmark_subset_name=model_name(subset), primary_job=extended_metrics()['primary

@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 from . import network_v1 as net
 
+# Pinned dataset info and expected manifest hash
 REPO = 'mfacik/MVaPRED_datasets'
 REVISION = 'c896de7a3246db53e9a520ca69a585ab0f4aadcc'
 PREFIX = 'clinical_research/20261217'
@@ -16,6 +17,7 @@ MANIFEST = {'bytes': 5489, 'sha256': '2b2438807a65bcb11dfcdee3daaaf7da67c15b84d5
 
 class ClinicalRemote:
     def __init__(self, cache, offline, token, budget):
+        # Set up the cache folder and base download URL, then load the manifest
         self.root = net.safe(Path(cache) / 'clinical' / REVISION)
         self.offline = offline
         self.token = token
@@ -30,16 +32,22 @@ class ClinicalRemote:
                 {k:entry[k] for k in ('bytes','sha256')}, 'Clinical remote manifest mismatch')
         path = net.safe(self.root / name)
         size, sha = entry['bytes'], entry['sha256']
+
+        # Reuse the cached file if its size and hash still match
         if path.is_file():
             net.req(path.stat().st_size == size and net.sha(path) == sha,
                     'Clinical cache checksum mismatch: ' + name)
             return path
+
+        # Otherwise check offline mode, budget, and disk space before downloading
         net.req(not self.offline, 'Offline clinical cache missing: ' + name)
         self.budget.reserve(size)
         path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=path.parent, prefix='.clinical-', suffix='.part')
         digest = hashlib.sha256()
         total = 0
+
+        # Stream the file to a temp file and check size + hash as it downloads
         try:
             with os.fdopen(fd, 'wb') as out, net.response(self.base + quote(name, safe='/'), self.token) as response:
                 for block in iter(lambda: response.read(1024*1024), b''):
@@ -49,12 +57,15 @@ class ClinicalRemote:
                     out.write(block)
             net.req(total == size and digest.hexdigest() == sha,
                     'Remote clinical file checksum mismatch: ' + name)
+            # Link the finished temp file into the cache path
             try:
                 os.link(tmp, path)
             except FileExistsError:
                 pass
         finally:
             Path(tmp).unlink(missing_ok=True)
+
+        # Verify the final cached file one more time
         net.req(path.stat().st_size == size and net.sha(path) == sha,
                 'Clinical cache checksum mismatch: ' + name)
         import sys
@@ -62,5 +73,6 @@ class ClinicalRemote:
         return path
 
     def provenance(self):
+        # Return basic metadata and total bytes downloaded in this run
         return dict(clinical_revision=REVISION, clinical_manifest_sha256=MANIFEST['sha256'],
                     downloaded_bytes_this_run=self.budget.used)

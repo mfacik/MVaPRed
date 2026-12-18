@@ -415,7 +415,7 @@ The expanded retrospective evaluation excludes all original B development groups
 
 The expanded datasets are secondary evaluations, not newly certified independent test sets.
 Original aggregates are in [benchmark metrics](models/clinical/benchmark_metrics.json);
-full results, including the incomplete-score subset, are in the [regional benchmark report](docs/benchmark/README.md).
+full results, including the score subset, are in the [regional benchmark report](docs/benchmark/README.md).
 These are not per-variant confidence estimates. The default client uses these clinical models. The separately selectable legacy model does not inherit these benchmark results.
 
 ### Four-Class Evaluation
@@ -485,16 +485,11 @@ The following strata use the expanded A / Flexible-Score Model cohort. Strata ma
 | HELIX | 1,620 | 0.8246 | 0.9376 | 0.7746 | 0.9626 | Reportable |
 | TRANSMEMBRANE | 732 | 0.8428 | 0.9773 | 0.8441 | 0.9867 | Reportable |
 
-![Exact protein regions](docs/benchmark/figures/ANY_SCORE_A_EXPANDED_B_GROUP_DISJOINT_exact.svg)
-
 | Named functional region | Variants | Sensitivity | Specificity | MCC | AUROC | Support |
 |---|---:|---:|---:|---:|---:|---|
 | DNA_BINDING_REGION | 136 | 0.9634 | 0.7963 | 0.7857 | 0.9514 | Reportable |
-| DNA_BINDING_SITE | 0 | — | — | — | — | No Annotated Variants |
 | RNA_BINDING_REGION | 11 | — | — | — | — | Low Support |
-| RNA_BINDING_SITE | 0 | — | — | — | — | No Annotated Variants |
 | ATP_BINDING_SITE | 29 | — | — | — | — | Low Support |
-| WATER_BINDING_SITE | 0 | — | — | — | — | No Annotated Variants |
 | ZINC_FINGER | 315 | 0.9825 | 0.9552 | 0.9264 | 0.9876 | Reportable |
 | KINASE_DOMAIN | 677 | 0.8068 | 0.9643 | 0.7568 | 0.9781 | Reportable |
 | PHOSPHORYLATION | 60 | — | — | — | — | Low Support |
@@ -561,12 +556,6 @@ terms; public accessibility does not automatically grant redistribution rights.
 
 Use [CITATION.cff](CITATION.cff) to cite the software. Cite the underlying
 score and annotation sources as documented in the data repository.
-
-## Contributors
-
-Individual code and documentation contributions are recorded in the
-[project contributor history](https://github.com/mfacik/MVaPRed/graphs/contributors)
-and repository commits.
 
 ## Software license
 

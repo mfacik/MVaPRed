@@ -62,7 +62,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 141 | 0.7292 | 0.9462 | 0.7100 | 0.9516 | 0.9117 | REPORTABLE |
 | ZINC_FINGER | 288 | 0.9811 | 0.9615 | 0.9341 | 0.9863 | 0.9635 | REPORTABLE |
 
-![Exact region metrics](figures/exact/FSM_A_STRICT_CANDIDATE.svg)
+![Exact region metrics](figures/regional/exact/FSM_A_STRICT_CANDIDATE.svg)
 
 ### Region category
 
@@ -77,7 +77,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 12,860 | 0.8252 | 0.9660 | 0.7807 | 0.9761 | 0.8764 | REPORTABLE |
 | STRUCTURAL | 2,692 | 0.8396 | 0.9459 | 0.7966 | 0.9678 | 0.9209 | REPORTABLE |
 
-![Region category metrics](figures/category/FSM_A_STRICT_CANDIDATE.svg)
+![Region category metrics](figures/regional/category/FSM_A_STRICT_CANDIDATE.svg)
 
 ### Named binding site or domain
 
@@ -135,7 +135,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 288 | 0.9811 | 0.9615 | 0.9341 | 0.9863 | 0.9635 | REPORTABLE |
 
-![Named binding site or domain metrics](figures/ANY_SCORE_A_STRICT_CANDIDATE_named.svg)
+![Named binding site or domain metrics](figures/regional/named/FSM_A_STRICT_CANDIDATE.svg)
 
 ## Flexible-Score Model — C_TEMPORAL_CANDIDATE
 
@@ -178,7 +178,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 67 | — | — | — | — | — | LOW_SUPPORT |
 | ZINC_FINGER | 133 | 0.9091 | 1.0000 | 0.9450 | 0.9988 | 0.9940 | REPORTABLE |
 
-![Exact region metrics](figures/ANY_SCORE_C_TEMPORAL_CANDIDATE_exact.svg)
+![Exact region metrics](figures/regional/exact/FSM_C_TEMPORAL_CANDIDATE.svg)
 
 ### Region category
 
@@ -193,7 +193,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 6,758 | 0.8025 | 0.9833 | 0.8065 | 0.9838 | 0.8874 | REPORTABLE |
 | STRUCTURAL | 1,472 | 0.7782 | 0.9643 | 0.7609 | 0.9695 | 0.8878 | REPORTABLE |
 
-![Region category metrics](figures/ANY_SCORE_C_TEMPORAL_CANDIDATE_family.svg)
+![Region category metrics](figures/regional/category/FSM_C_TEMPORAL_CANDIDATE.svg)
 
 ### Named binding site or domain
 
@@ -251,7 +251,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 133 | 0.9091 | 1.0000 | 0.9450 | 0.9988 | 0.9940 | REPORTABLE |
 
-![Named binding site or domain metrics](figures/ANY_SCORE_C_TEMPORAL_CANDIDATE_named.svg)
+![Named binding site or domain metrics](figures/regional/named/FSM_C_TEMPORAL_CANDIDATE.svg)
 
 ## Flexible-Score Model — A_EXPANDED_B_GROUP_DISJOINT
 
@@ -294,7 +294,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 159 | 0.7200 | 0.9541 | 0.7155 | 0.9473 | 0.9003 | REPORTABLE |
 | ZINC_FINGER | 315 | 0.9825 | 0.9552 | 0.9264 | 0.9876 | 0.9663 | REPORTABLE |
 
-![Exact region metrics](figures/ANY_SCORE_A_EXPANDED_B_GROUP_DISJOINT_exact.svg)
+![Exact region metrics](figures/regional/exact/FSM_A_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Region category
 
@@ -309,7 +309,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 14,383 | 0.8203 | 0.9663 | 0.7818 | 0.9752 | 0.8798 | REPORTABLE |
 | STRUCTURAL | 3,032 | 0.8324 | 0.9428 | 0.7865 | 0.9657 | 0.9200 | REPORTABLE |
 
-![Region category metrics](figures/ANY_SCORE_A_EXPANDED_B_GROUP_DISJOINT_family.svg)
+![Region category metrics](figures/regional/category/FSM_A_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Named binding site or domain
 
@@ -367,7 +367,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 315 | 0.9825 | 0.9552 | 0.9264 | 0.9876 | 0.9663 | REPORTABLE |
 
-![Named binding site or domain metrics](figures/ANY_SCORE_A_EXPANDED_B_GROUP_DISJOINT_named.svg)
+![Named binding site or domain metrics](figures/regional/named/FSM_A_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ## Flexible-Score Model — C_EXPANDED_B_GROUP_DISJOINT
 
@@ -410,7 +410,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 99 | — | — | — | — | — | LOW_SUPPORT |
 | ZINC_FINGER | 261 | 0.9333 | 0.9950 | 0.9454 | 0.9991 | 0.9970 | REPORTABLE |
 
-![Exact region metrics](figures/ANY_SCORE_C_EXPANDED_B_GROUP_DISJOINT_exact.svg)
+![Exact region metrics](figures/regional/exact/FSM_C_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Region category
 
@@ -425,7 +425,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 11,399 | 0.8196 | 0.9835 | 0.8230 | 0.9862 | 0.9077 | REPORTABLE |
 | STRUCTURAL | 2,313 | 0.8294 | 0.9608 | 0.8031 | 0.9760 | 0.9211 | REPORTABLE |
 
-![Region category metrics](figures/ANY_SCORE_C_EXPANDED_B_GROUP_DISJOINT_family.svg)
+![Region category metrics](figures/regional/category/FSM_C_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Named binding site or domain
 
@@ -483,7 +483,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 261 | 0.9333 | 0.9950 | 0.9454 | 0.9991 | 0.9970 | REPORTABLE |
 
-![Named binding site or domain metrics](figures/ANY_SCORE_C_EXPANDED_B_GROUP_DISJOINT_named.svg)
+![Named binding site or domain metrics](figures/regional/named/FSM_C_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ## Complete-Score Model — A_STRICT_CANDIDATE
 
@@ -526,7 +526,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 105 | 0.6970 | 0.9861 | 0.7552 | 0.9634 | 0.9203 | REPORTABLE |
 | ZINC_FINGER | 172 | 0.9206 | 0.9908 | 0.9250 | 0.9984 | 0.9972 | REPORTABLE |
 
-![Exact region metrics](figures/ALL12_A_STRICT_CANDIDATE_exact.svg)
+![Exact region metrics](figures/regional/exact/CSM_A_STRICT_CANDIDATE.svg)
 
 ### Region category
 
@@ -541,7 +541,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 7,958 | 0.8168 | 0.9745 | 0.8065 | 0.9826 | 0.9027 | REPORTABLE |
 | STRUCTURAL | 1,889 | 0.8238 | 0.9522 | 0.7931 | 0.9713 | 0.9202 | REPORTABLE |
 
-![Region category metrics](figures/ALL12_A_STRICT_CANDIDATE_family.svg)
+![Region category metrics](figures/regional/category/CSM_A_STRICT_CANDIDATE.svg)
 
 ### Named binding site or domain
 
@@ -599,7 +599,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 172 | 0.9206 | 0.9908 | 0.9250 | 0.9984 | 0.9972 | REPORTABLE |
 
-![Named binding site or domain metrics](figures/ALL12_A_STRICT_CANDIDATE_named.svg)
+![Named binding site or domain metrics](figures/regional/named/CSM_A_STRICT_CANDIDATE.svg)
 
 ## Complete-Score Model — C_TEMPORAL_CANDIDATE
 
@@ -642,7 +642,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 51 | — | — | — | — | — | LOW_SUPPORT |
 | ZINC_FINGER | 89 | — | — | — | — | — | LOW_SUPPORT |
 
-![Exact region metrics](figures/ALL12_C_TEMPORAL_CANDIDATE_exact.svg)
+![Exact region metrics](figures/regional/exact/CSM_C_TEMPORAL_CANDIDATE.svg)
 
 ### Region category
 
@@ -657,7 +657,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 4,649 | 0.7640 | 0.9853 | 0.7906 | 0.9839 | 0.8781 | REPORTABLE |
 | STRUCTURAL | 1,177 | 0.7633 | 0.9753 | 0.7777 | 0.9707 | 0.8861 | REPORTABLE |
 
-![Region category metrics](figures/ALL12_C_TEMPORAL_CANDIDATE_family.svg)
+![Region category metrics](figures/regional/category/CSM_C_TEMPORAL_CANDIDATE.svg)
 
 ### Named binding site or domain
 
@@ -715,7 +715,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 89 | — | — | — | — | — | LOW_SUPPORT |
 
-![Named binding site or domain metrics](figures/ALL12_C_TEMPORAL_CANDIDATE_named.svg)
+![Named binding site or domain metrics](figures/regional/named/CSM_C_TEMPORAL_CANDIDATE.svg)
 
 ## Complete-Score Model — A_EXPANDED_B_GROUP_DISJOINT
 
@@ -758,7 +758,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 118 | 0.6970 | 0.9882 | 0.7640 | 0.9626 | 0.9104 | REPORTABLE |
 | ZINC_FINGER | 189 | 0.9254 | 0.9918 | 0.9307 | 0.9984 | 0.9971 | REPORTABLE |
 
-![Exact region metrics](figures/ALL12_A_EXPANDED_B_GROUP_DISJOINT_exact.svg)
+![Exact region metrics](figures/regional/exact/CSM_A_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Region category
 
@@ -773,7 +773,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 8,836 | 0.8135 | 0.9735 | 0.8037 | 0.9816 | 0.9042 | REPORTABLE |
 | STRUCTURAL | 2,119 | 0.8193 | 0.9484 | 0.7843 | 0.9694 | 0.9207 | REPORTABLE |
 
-![Region category metrics](figures/ALL12_A_EXPANDED_B_GROUP_DISJOINT_family.svg)
+![Region category metrics](figures/regional/category/CSM_A_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Named binding site or domain
 
@@ -831,7 +831,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 189 | 0.9254 | 0.9918 | 0.9307 | 0.9984 | 0.9971 | REPORTABLE |
 
-![Named binding site or domain metrics](figures/ALL12_A_EXPANDED_B_GROUP_DISJOINT_named.svg)
+![Named binding site or domain metrics](figures/regional/named/CSM_A_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ## Complete-Score Model — C_EXPANDED_B_GROUP_DISJOINT
 
@@ -874,7 +874,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 70 | — | — | — | — | — | LOW_SUPPORT |
 | ZINC_FINGER | 167 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | REPORTABLE |
 
-![Exact region metrics](figures/ALL12_C_EXPANDED_B_GROUP_DISJOINT_exact.svg)
+![Exact region metrics](figures/regional/exact/CSM_C_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Region category
 
@@ -889,7 +889,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 7,810 | 0.8038 | 0.9876 | 0.8286 | 0.9885 | 0.9122 | REPORTABLE |
 | STRUCTURAL | 1,752 | 0.8191 | 0.9729 | 0.8183 | 0.9781 | 0.9186 | REPORTABLE |
 
-![Region category metrics](figures/ALL12_C_EXPANDED_B_GROUP_DISJOINT_family.svg)
+![Region category metrics](figures/regional/category/CSM_C_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Named binding site or domain
 
@@ -947,7 +947,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 167 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | REPORTABLE |
 
-![Named binding site or domain metrics](figures/ALL12_C_EXPANDED_B_GROUP_DISJOINT_named.svg)
+![Named binding site or domain metrics](figures/regional/named/CSM_C_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ## Flexible-Score Model (partial scores) — A_STRICT_CANDIDATE
 
@@ -990,7 +990,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 36 | — | — | — | — | — | LOW_SUPPORT |
 | ZINC_FINGER | 116 | 1.0000 | 0.9315 | 0.9135 | 0.9701 | 0.9189 | REPORTABLE |
 
-![Exact region metrics](figures/ANY_PARTIAL_A_STRICT_CANDIDATE_exact.svg)
+![Exact region metrics](figures/regional/exact/FSM_PARTIAL_A_STRICT_CANDIDATE.svg)
 
 ### Region category
 
@@ -1005,7 +1005,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 4,902 | 0.7530 | 0.9649 | 0.7126 | 0.9599 | 0.8160 | REPORTABLE |
 | STRUCTURAL | 803 | 0.7895 | 0.9614 | 0.7803 | 0.9567 | 0.9359 | REPORTABLE |
 
-![Region category metrics](figures/ANY_PARTIAL_A_STRICT_CANDIDATE_family.svg)
+![Region category metrics](figures/regional/category/FSM_PARTIAL_A_STRICT_CANDIDATE.svg)
 
 ### Named binding site or domain
 
@@ -1063,7 +1063,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 116 | 1.0000 | 0.9315 | 0.9135 | 0.9701 | 0.9189 | REPORTABLE |
 
-![Named binding site or domain metrics](figures/ANY_PARTIAL_A_STRICT_CANDIDATE_named.svg)
+![Named binding site or domain metrics](figures/regional/named/FSM_PARTIAL_A_STRICT_CANDIDATE.svg)
 
 ## Flexible-Score Model (partial scores) — C_TEMPORAL_CANDIDATE
 
@@ -1106,7 +1106,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 16 | — | — | — | — | — | LOW_SUPPORT |
 | ZINC_FINGER | 44 | — | — | — | — | — | LOW_SUPPORT |
 
-![Exact region metrics](figures/ANY_PARTIAL_C_TEMPORAL_CANDIDATE_exact.svg)
+![Exact region metrics](figures/regional/exact/FSM_PARTIAL_C_TEMPORAL_CANDIDATE.svg)
 
 ### Region category
 
@@ -1121,7 +1121,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 2,109 | 0.7580 | 0.9889 | 0.8015 | 0.9847 | 0.9185 | REPORTABLE |
 | STRUCTURAL | 295 | 0.6949 | 0.9746 | 0.7317 | 0.9710 | 0.9144 | REPORTABLE |
 
-![Region category metrics](figures/ANY_PARTIAL_C_TEMPORAL_CANDIDATE_family.svg)
+![Region category metrics](figures/regional/category/FSM_PARTIAL_C_TEMPORAL_CANDIDATE.svg)
 
 ### Named binding site or domain
 
@@ -1179,7 +1179,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 44 | — | — | — | — | — | LOW_SUPPORT |
 
-![Named binding site or domain metrics](figures/ANY_PARTIAL_C_TEMPORAL_CANDIDATE_named.svg)
+![Named binding site or domain metrics](figures/regional/named/FSM_PARTIAL_C_TEMPORAL_CANDIDATE.svg)
 
 ## Flexible-Score Model (partial scores) — A_EXPANDED_B_GROUP_DISJOINT
 
@@ -1222,7 +1222,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 41 | — | — | — | — | — | LOW_SUPPORT |
 | ZINC_FINGER | 126 | 1.0000 | 0.9241 | 0.9052 | 0.9723 | 0.9256 | REPORTABLE |
 
-![Exact region metrics](figures/ANY_PARTIAL_A_EXPANDED_B_GROUP_DISJOINT_exact.svg)
+![Exact region metrics](figures/regional/exact/FSM_PARTIAL_A_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Region category
 
@@ -1237,7 +1237,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 5,547 | 0.7493 | 0.9675 | 0.7224 | 0.9592 | 0.8227 | REPORTABLE |
 | STRUCTURAL | 913 | 0.7697 | 0.9597 | 0.7626 | 0.9537 | 0.9286 | REPORTABLE |
 
-![Region category metrics](figures/ANY_PARTIAL_A_EXPANDED_B_GROUP_DISJOINT_family.svg)
+![Region category metrics](figures/regional/category/FSM_PARTIAL_A_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Named binding site or domain
 
@@ -1295,7 +1295,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 126 | 1.0000 | 0.9241 | 0.9052 | 0.9723 | 0.9256 | REPORTABLE |
 
-![Named binding site or domain metrics](figures/ANY_PARTIAL_A_EXPANDED_B_GROUP_DISJOINT_named.svg)
+![Named binding site or domain metrics](figures/regional/named/FSM_PARTIAL_A_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ## Flexible-Score Model (partial scores) — C_EXPANDED_B_GROUP_DISJOINT
 
@@ -1338,7 +1338,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 29 | — | — | — | — | — | LOW_SUPPORT |
 | ZINC_FINGER | 94 | 0.8571 | 1.0000 | 0.8990 | 0.9995 | 0.9987 | REPORTABLE |
 
-![Exact region metrics](figures/ANY_PARTIAL_C_EXPANDED_B_GROUP_DISJOINT_exact.svg)
+![Exact region metrics](figures/regional/exact/FSM_PARTIAL_C_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Region category
 
@@ -1353,7 +1353,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 3,589 | 0.7569 | 0.9838 | 0.7853 | 0.9806 | 0.8967 | REPORTABLE |
 | STRUCTURAL | 561 | 0.7622 | 0.9647 | 0.7659 | 0.9725 | 0.9403 | REPORTABLE |
 
-![Region category metrics](figures/ANY_PARTIAL_C_EXPANDED_B_GROUP_DISJOINT_family.svg)
+![Region category metrics](figures/regional/category/FSM_PARTIAL_C_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ### Named binding site or domain
 
@@ -1411,7 +1411,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | ZINC_BINDING_SITE | 0 | — | — | — | — | — | NO_ANNOTATED_VARIANTS |
 | ZINC_FINGER | 94 | 0.8571 | 1.0000 | 0.8990 | 0.9995 | 0.9987 | REPORTABLE |
 
-![Named binding site or domain metrics](figures/ANY_PARTIAL_C_EXPANDED_B_GROUP_DISJOINT_named.svg)
+![Named binding site or domain metrics](figures/regional/named/FSM_PARTIAL_C_EXPANDED_B_GROUP_DISJOINT.svg)
 
 ## Model evidence bands
 

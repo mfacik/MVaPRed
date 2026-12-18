@@ -1,6 +1,6 @@
 # MVaPRed - Missense Variant Predictor
 
-![MVaPRed Workflow](docs/benchmark/figures/MVaPRed_Workflow.jpeg)
+![MVaPRed Workflow](docs/benchmark/figures/workflow/MVaPRed_Workflow.jpeg)
 
 **Missense Variant Pathogenicity Predictor**
 
@@ -412,7 +412,7 @@ The expanded retrospective evaluation excludes all original B development groups
 | Expanded A | Complete-Score Model | 10,830 | 0.8083 | 0.9779 | 0.8078 | 0.9830 | 0.9019 |
 | Expanded C | Complete-Score Model | 9,679 | 0.7998 | 0.9898 | 0.8337 | 0.9897 | 0.9148 |
 
-![Expanded temporal ROC curves](docs/benchmark/figures/C_EXPANDED_B_GROUP_DISJOINT_ROC.svg)
+![Expanded temporal ROC curves](docs/benchmark/figures/roc/C_EXPANDED_B_GROUP_DISJOINT_ROC.svg)
 
 The expanded datasets are secondary evaluations, not newly certified independent test sets.
 Original aggregates are in [benchmark metrics](models/clinical/benchmark_metrics.json);
@@ -495,7 +495,7 @@ The following strata use the expanded A / Flexible-Score Model cohort. Strata ma
 | KINASE_DOMAIN | 677 | 0.8068 | 0.9643 | 0.7568 | 0.9781 | Reportable |
 | PHOSPHORYLATION | 60 | — | — | — | — | Low Support |
 
-![Named binding regions and domains](docs/benchmark/figures/ANY_SCORE_A_EXPANDED_B_GROUP_DISJOINT_named.svg)
+![Named binding regions and domains](docs/benchmark/figures/regional/named/FSM_A_EXPANDED_B_GROUP_DISJOINT.svg)
 
 Reportable strata require at least 20 variants from each binary class. Empty strata mean no verified samples in this cohort, not biological absence. The [full benchmark tables and plots](docs/benchmark/README.md) include the original and expanded A/C cohorts, all three score-availability strata, region families, exact regions and named binding sites. [Native InterPro and Pfam metrics](models/clinical/native_domain_metrics.tsv) are listed for reportable groups.
 

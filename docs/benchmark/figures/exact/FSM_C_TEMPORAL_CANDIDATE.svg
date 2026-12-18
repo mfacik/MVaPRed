@@ -1,0 +1,300 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="979" viewBox="0 0 1200 979">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, sans-serif">
+<text x="30" y="35" font-size="23" font-weight="bold" text-anchor="start" fill="#233343">Exact-region predictive performance</text>
+<text x="30" y="62" font-size="16" font-weight="normal" text-anchor="start" fill="#233343">FSM | C Temporal</text>
+<circle cx="36" cy="91" r="5" fill="#197D96"/>
+<text x="48" y="96" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Sensitivity</text>
+<rect x="160" y="86" width="10" height="10" fill="#D48C38"/>
+<text x="177" y="96" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Specificity</text>
+<text x="310" y="96" font-size="12" font-weight="normal" text-anchor="start" fill="#233343">Lines: archived 95% confidence intervals</text>
+<text x="835" y="120" font-size="12" font-weight="bold" text-anchor="middle" fill="#233343">N</text>
+<text x="915" y="120" font-size="12" font-weight="bold" text-anchor="middle" fill="#233343">B/LB</text>
+<text x="990" y="120" font-size="12" font-weight="bold" text-anchor="middle" fill="#233343">LP/P</text>
+<text x="1070" y="120" font-size="12" font-weight="bold" text-anchor="middle" fill="#233343">AUROC</text>
+<text x="1150" y="120" font-size="12" font-weight="bold" text-anchor="middle" fill="#233343">MCC</text>
+<line x1="300.0" y1="123" x2="300.0" y2="879" stroke="#E2E7EC" stroke-width="1"/>
+<text x="300.0" y="901" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.0</text>
+<line x1="398.0" y1="123" x2="398.0" y2="879" stroke="#E2E7EC" stroke-width="1"/>
+<text x="398.0" y="901" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.2</text>
+<line x1="496.0" y1="123" x2="496.0" y2="879" stroke="#E2E7EC" stroke-width="1"/>
+<text x="496.0" y="901" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.4</text>
+<line x1="594.0" y1="123" x2="594.0" y2="879" stroke="#E2E7EC" stroke-width="1"/>
+<text x="594.0" y="901" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.6</text>
+<line x1="692.0" y1="123" x2="692.0" y2="879" stroke="#E2E7EC" stroke-width="1"/>
+<text x="692.0" y="901" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.8</text>
+<line x1="790.0" y1="123" x2="790.0" y2="879" stroke="#E2E7EC" stroke-width="1"/>
+<text x="790.0" y="901" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1.0</text>
+<rect x="20" y="120" width="1160" height="27" rx="3" fill="#EDF1F5"/>
+<text x="30" y="139" font-size="13" font-weight="bold" text-anchor="start" fill="#233343">Secondary structure</text>
+<text x="42" y="170" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Helix</text>
+<line x1="670.7236842105262" y1="166" x2="768.832" y2="166" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="626.665059055118" y1="162" x2="711.0838032934807" y2="162" stroke="#197D96" stroke-width="2"/>
+<line x1="626.665059055118" y1="159" x2="626.665059055118" y2="165" stroke="#197D96" stroke-width="1"/>
+<line x1="711.0838032934807" y1="159" x2="711.0838032934807" y2="165" stroke="#197D96" stroke-width="1"/>
+<circle cx="670.7236842105262" cy="162" r="4.8" fill="#197D96"/>
+<line x1="755.8670816821434" y1="170" x2="779.5827737061311" y2="170" stroke="#D48C38" stroke-width="2"/>
+<line x1="755.8670816821434" y1="167" x2="755.8670816821434" y2="173" stroke="#D48C38" stroke-width="1"/>
+<line x1="779.5827737061311" y1="167" x2="779.5827737061311" y2="173" stroke="#D48C38" stroke-width="1"/>
+<rect x="764.332" y="165.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="170" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">777</text>
+<text x="915" y="170" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">625</text>
+<text x="990" y="170" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">152</text>
+<text x="1070" y="170" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.972</text>
+<text x="1150" y="170" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.732</text>
+<text x="42" y="201" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Beta strand</text>
+<line x1="702.6732673267327" y1="197" x2="769.76401179941" y2="197" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="654.3347701149426" y1="193" x2="736.1769323671497" y2="193" stroke="#197D96" stroke-width="2"/>
+<line x1="654.3347701149426" y1="190" x2="654.3347701149426" y2="196" stroke="#197D96" stroke-width="1"/>
+<line x1="736.1769323671497" y1="190" x2="736.1769323671497" y2="196" stroke="#197D96" stroke-width="1"/>
+<circle cx="702.6732673267327" cy="193" r="4.8" fill="#197D96"/>
+<line x1="757.5256544911634" y1="201" x2="779.6923423423424" y2="201" stroke="#D48C38" stroke-width="2"/>
+<line x1="757.5256544911634" y1="198" x2="757.5256544911634" y2="204" stroke="#D48C38" stroke-width="1"/>
+<line x1="779.6923423423424" y1="198" x2="779.6923423423424" y2="204" stroke="#D48C38" stroke-width="1"/>
+<rect x="765.26401179941" y="196.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="201" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">440</text>
+<text x="915" y="201" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">339</text>
+<text x="990" y="201" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">101</text>
+<text x="1070" y="201" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.958</text>
+<text x="1150" y="201" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.792</text>
+<rect x="20" y="213" width="1160" height="27" rx="3" fill="#EDF1F5"/>
+<text x="30" y="232" font-size="13" font-weight="bold" text-anchor="start" fill="#233343">Structural organization</text>
+<text x="42" y="263" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Domain</text>
+<line x1="693.5586481113321" y1="259" x2="777.1522214129643" y2="259" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="671.6718608852755" y1="255" x2="717.2015769712141" y2="255" stroke="#197D96" stroke-width="2"/>
+<line x1="671.6718608852755" y1="252" x2="671.6718608852755" y2="258" stroke="#197D96" stroke-width="1"/>
+<line x1="717.2015769712141" y1="252" x2="717.2015769712141" y2="258" stroke="#197D96" stroke-width="1"/>
+<circle cx="693.5586481113321" cy="255" r="4.8" fill="#197D96"/>
+<line x1="773.4763105539064" y1="263" x2="780.9290879018654" y2="263" stroke="#D48C38" stroke-width="2"/>
+<line x1="773.4763105539064" y1="260" x2="773.4763105539064" y2="266" stroke="#D48C38" stroke-width="1"/>
+<line x1="780.9290879018654" y1="260" x2="780.9290879018654" y2="266" stroke="#D48C38" stroke-width="1"/>
+<rect x="772.6522214129643" y="258.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="263" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">3,249</text>
+<text x="915" y="263" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">2,746</text>
+<text x="990" y="263" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">503</text>
+<text x="1070" y="263" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.978</text>
+<text x="1150" y="263" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.795</text>
+<text x="42" y="294" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Disorder</text>
+<line x1="760.9322033898305" y1="290" x2="787.5423197492164" y2="290" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="470.3863636363636" y1="286" x2="771.8358585858585" y2="286" stroke="#197D96" stroke-width="2"/>
+<line x1="470.3863636363636" y1="283" x2="470.3863636363636" y2="289" stroke="#197D96" stroke-width="1"/>
+<line x1="771.8358585858585" y1="283" x2="771.8358585858585" y2="289" stroke="#197D96" stroke-width="1"/>
+<circle cx="760.9322033898305" cy="286" r="4.8" fill="#197D96"/>
+<line x1="785.3838127960246" y1="294" x2="789.3343246715847" y2="294" stroke="#D48C38" stroke-width="2"/>
+<line x1="785.3838127960246" y1="291" x2="785.3838127960246" y2="297" stroke="#D48C38" stroke-width="1"/>
+<line x1="789.3343246715847" y1="291" x2="789.3343246715847" y2="297" stroke="#D48C38" stroke-width="1"/>
+<rect x="783.0423197492164" y="289.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="294" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1,831</text>
+<text x="915" y="294" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1,595</text>
+<text x="990" y="294" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">236</text>
+<text x="1070" y="294" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.997</text>
+<text x="1150" y="294" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.946</text>
+<text x="42" y="325" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Zinc finger</text>
+<line x1="745.4545454545455" y1="321" x2="790.0" y2="321" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="712.0642105263157" y1="317" x2="790.0" y2="317" stroke="#197D96" stroke-width="2"/>
+<line x1="712.0642105263157" y1="314" x2="712.0642105263157" y2="320" stroke="#197D96" stroke-width="1"/>
+<line x1="790.0" y1="314" x2="790.0" y2="320" stroke="#197D96" stroke-width="1"/>
+<circle cx="745.4545454545455" cy="317" r="4.8" fill="#197D96"/>
+<line x1="790.0" y1="325" x2="790.0" y2="325" stroke="#D48C38" stroke-width="2"/>
+<line x1="790.0" y1="322" x2="790.0" y2="328" stroke="#D48C38" stroke-width="1"/>
+<line x1="790.0" y1="322" x2="790.0" y2="328" stroke="#D48C38" stroke-width="1"/>
+<rect x="785.5" y="320.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="325" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">133</text>
+<text x="915" y="325" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">111</text>
+<text x="990" y="325" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">22</text>
+<text x="1070" y="325" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.999</text>
+<text x="1150" y="325" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.945</text>
+<rect x="20" y="337" width="1160" height="27" rx="3" fill="#EDF1F5"/>
+<text x="30" y="356" font-size="13" font-weight="bold" text-anchor="start" fill="#233343">Membrane topology</text>
+<text x="42" y="387" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Transmembrane</text>
+<line x1="735.5555555555555" y1="383" x2="778.3679525222551" y2="383" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="673.9852941176471" y1="379" x2="780.2340277777778" y2="379" stroke="#197D96" stroke-width="2"/>
+<line x1="673.9852941176471" y1="376" x2="673.9852941176471" y2="382" stroke="#197D96" stroke-width="1"/>
+<line x1="780.2340277777778" y1="376" x2="780.2340277777778" y2="382" stroke="#197D96" stroke-width="1"/>
+<circle cx="735.5555555555555" cy="379" r="4.8" fill="#197D96"/>
+<line x1="770.2514764634358" y1="387" x2="785.7273291925467" y2="387" stroke="#D48C38" stroke-width="2"/>
+<line x1="770.2514764634358" y1="384" x2="770.2514764634358" y2="390" stroke="#D48C38" stroke-width="1"/>
+<line x1="785.7273291925467" y1="384" x2="785.7273291925467" y2="390" stroke="#D48C38" stroke-width="1"/>
+<rect x="773.8679525222551" y="382.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="387" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">382</text>
+<text x="915" y="387" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">337</text>
+<text x="990" y="387" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">45</text>
+<text x="1070" y="387" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.992</text>
+<text x="1150" y="387" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.841</text>
+<text x="42" y="418" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Topological domain</text>
+<line x1="659.3333333333333" y1="414" x2="782.4557351809084" y2="414" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="628.889844256976" y1="410" x2="699.1623483316481" y2="410" stroke="#197D96" stroke-width="2"/>
+<line x1="628.889844256976" y1="407" x2="628.889844256976" y2="413" stroke="#197D96" stroke-width="1"/>
+<line x1="699.1623483316481" y1="407" x2="699.1623483316481" y2="413" stroke="#197D96" stroke-width="1"/>
+<circle cx="659.3333333333333" cy="410" r="4.8" fill="#197D96"/>
+<line x1="777.4714967724583" y1="418" x2="786.3613749816024" y2="418" stroke="#D48C38" stroke-width="2"/>
+<line x1="777.4714967724583" y1="415" x2="777.4714967724583" y2="421" stroke="#D48C38" stroke-width="1"/>
+<line x1="786.3613749816024" y1="415" x2="786.3613749816024" y2="421" stroke="#D48C38" stroke-width="1"/>
+<rect x="777.9557351809084" y="413.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="418" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1,419</text>
+<text x="915" y="418" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1,299</text>
+<text x="990" y="418" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">120</text>
+<text x="1070" y="418" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.981</text>
+<text x="1150" y="418" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.753</text>
+<rect x="20" y="430" width="1160" height="27" rx="3" fill="#EDF1F5"/>
+<text x="30" y="449" font-size="13" font-weight="bold" text-anchor="start" fill="#233343">Functional and conserved sites</text>
+<text x="42" y="480" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Binding site</text>
+<line x1="743.3333333333333" y1="476" x2="720.0" y2="476" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="687.3525219298245" y1="472" x2="790.0" y2="472" stroke="#197D96" stroke-width="2"/>
+<line x1="687.3525219298245" y1="469" x2="687.3525219298245" y2="475" stroke="#197D96" stroke-width="1"/>
+<line x1="790.0" y1="469" x2="790.0" y2="475" stroke="#197D96" stroke-width="1"/>
+<circle cx="743.3333333333333" cy="472" r="4.8" fill="#197D96"/>
+<line x1="635.4133522727273" y1="480" x2="790.0" y2="480" stroke="#D48C38" stroke-width="2"/>
+<line x1="635.4133522727273" y1="477" x2="635.4133522727273" y2="483" stroke="#D48C38" stroke-width="1"/>
+<line x1="790.0" y1="477" x2="790.0" y2="483" stroke="#D48C38" stroke-width="1"/>
+<rect x="715.5" y="475.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="480" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">42</text>
+<text x="915" y="480" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">21</text>
+<text x="990" y="480" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">21</text>
+<text x="1070" y="480" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.957</text>
+<text x="1150" y="480" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.763</text>
+<text x="42" y="511" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Conserved site</text>
+<line x1="702.5" y1="507" x2="753.25" y2="507" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="632.2920588235295" y1="503" x2="758.905745967742" y2="503" stroke="#197D96" stroke-width="2"/>
+<line x1="632.2920588235295" y1="500" x2="632.2920588235295" y2="506" stroke="#197D96" stroke-width="1"/>
+<line x1="758.905745967742" y1="500" x2="758.905745967742" y2="506" stroke="#197D96" stroke-width="1"/>
+<circle cx="702.5" cy="503" r="4.8" fill="#197D96"/>
+<line x1="710.2325581395348" y1="511" x2="790.0" y2="511" stroke="#D48C38" stroke-width="2"/>
+<line x1="710.2325581395348" y1="508" x2="710.2325581395348" y2="514" stroke="#D48C38" stroke-width="1"/>
+<line x1="790.0" y1="508" x2="790.0" y2="514" stroke="#D48C38" stroke-width="1"/>
+<rect x="748.75" y="506.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="511" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">68</text>
+<text x="915" y="511" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">40</text>
+<text x="990" y="511" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">28</text>
+<text x="1070" y="511" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.969</text>
+<text x="1150" y="511" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.756</text>
+<rect x="20" y="523" width="1160" height="27" rx="3" fill="#EDF1F5"/>
+<text x="30" y="542" font-size="13" font-weight="bold" text-anchor="start" fill="#233343">Sequence characteristics</text>
+<text x="42" y="573" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Repeat</text>
+<line x1="751.5183246073298" y1="569" x2="783.3783783783783" y2="569" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="621.6225490196078" y1="565" x2="764.7503045923149" y2="565" stroke="#197D96" stroke-width="2"/>
+<line x1="621.6225490196078" y1="562" x2="621.6225490196078" y2="568" stroke="#197D96" stroke-width="1"/>
+<line x1="764.7503045923149" y1="562" x2="764.7503045923149" y2="568" stroke="#197D96" stroke-width="1"/>
+<circle cx="751.5183246073298" cy="565" r="4.8" fill="#197D96"/>
+<line x1="775.5321895424836" y1="573" x2="789.3498603351954" y2="573" stroke="#D48C38" stroke-width="2"/>
+<line x1="775.5321895424836" y1="570" x2="775.5321895424836" y2="576" stroke="#D48C38" stroke-width="1"/>
+<line x1="789.3498603351954" y1="570" x2="789.3498603351954" y2="576" stroke="#D48C38" stroke-width="1"/>
+<rect x="778.8783783783783" y="568.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="573" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">487</text>
+<text x="915" y="573" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">296</text>
+<text x="990" y="573" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">191</text>
+<text x="1070" y="573" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.994</text>
+<text x="1150" y="573" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.918</text>
+<text x="42" y="604" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Composition bias</text>
+<line x1="748.4745762711864" y1="600" x2="788.4899845916796" y2="600" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="300.0" y1="596" x2="771.8518518518518" y2="596" stroke="#197D96" stroke-width="2"/>
+<line x1="300.0" y1="593" x2="300.0" y2="599" stroke="#197D96" stroke-width="1"/>
+<line x1="771.8518518518518" y1="593" x2="771.8518518518518" y2="599" stroke="#197D96" stroke-width="1"/>
+<circle cx="748.4745762711864" cy="596" r="4.8" fill="#197D96"/>
+<line x1="786.4980420348572" y1="604" x2="790.0" y2="604" stroke="#D48C38" stroke-width="2"/>
+<line x1="786.4980420348572" y1="601" x2="786.4980420348572" y2="607" stroke="#D48C38" stroke-width="1"/>
+<line x1="790.0" y1="601" x2="790.0" y2="607" stroke="#D48C38" stroke-width="1"/>
+<rect x="783.9899845916796" y="599.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="604" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">708</text>
+<text x="915" y="604" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">649</text>
+<text x="990" y="604" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">59</text>
+<text x="1070" y="604" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.996</text>
+<text x="1150" y="604" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.934</text>
+<rect x="20" y="616" width="1160" height="27" rx="3" fill="#EDF1F5"/>
+<text x="30" y="635" font-size="13" font-weight="bold" text-anchor="start" fill="#233343">Evolutionary annotations</text>
+<text x="42" y="666" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Family</text>
+<line x1="691.8403908794788" y1="662" x2="781.9851301115241" y2="662" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="667.4370726012272" y1="658" x2="718.4097557412865" y2="658" stroke="#197D96" stroke-width="2"/>
+<line x1="667.4370726012272" y1="655" x2="667.4370726012272" y2="661" stroke="#197D96" stroke-width="1"/>
+<line x1="718.4097557412865" y1="655" x2="718.4097557412865" y2="661" stroke="#197D96" stroke-width="1"/>
+<circle cx="691.8403908794788" cy="658" r="4.8" fill="#197D96"/>
+<line x1="779.5273626616599" y1="666" x2="784.322618695038" y2="666" stroke="#D48C38" stroke-width="2"/>
+<line x1="779.5273626616599" y1="663" x2="779.5273626616599" y2="669" stroke="#D48C38" stroke-width="1"/>
+<line x1="784.322618695038" y1="663" x2="784.322618695038" y2="669" stroke="#D48C38" stroke-width="1"/>
+<rect x="777.4851301115241" y="661.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="666" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">5,994</text>
+<text x="915" y="666" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">5,380</text>
+<text x="990" y="666" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">614</text>
+<text x="1070" y="666" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.983</text>
+<text x="1150" y="666" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.804</text>
+<text x="42" y="697" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Homologous superfamily</text>
+<line x1="697.0355731225296" y1="693" x2="777.6487603305785" y2="693" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="674.5242941176471" y1="689" x2="715.447293551211" y2="689" stroke="#197D96" stroke-width="2"/>
+<line x1="674.5242941176471" y1="686" x2="674.5242941176471" y2="692" stroke="#197D96" stroke-width="1"/>
+<line x1="715.447293551211" y1="686" x2="715.447293551211" y2="692" stroke="#197D96" stroke-width="1"/>
+<circle cx="697.0355731225296" cy="689" r="4.8" fill="#197D96"/>
+<line x1="774.4231976609608" y1="697" x2="781.3298138089951" y2="697" stroke="#D48C38" stroke-width="2"/>
+<line x1="774.4231976609608" y1="694" x2="774.4231976609608" y2="700" stroke="#D48C38" stroke-width="1"/>
+<line x1="781.3298138089951" y1="694" x2="781.3298138089951" y2="700" stroke="#D48C38" stroke-width="1"/>
+<rect x="773.1487603305785" y="692.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="697" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">2,926</text>
+<text x="915" y="697" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">2,420</text>
+<text x="990" y="697" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">506</text>
+<text x="1070" y="697" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.981</text>
+<text x="1150" y="697" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.808</text>
+<text x="42" y="728" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Member signature</text>
+<line x1="700.909090909091" y1="724" x2="783.0155616581666" y2="724" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="667.6946070234114" y1="720" x2="725.0901863401864" y2="720" stroke="#197D96" stroke-width="2"/>
+<line x1="667.6946070234114" y1="717" x2="667.6946070234114" y2="723" stroke="#197D96" stroke-width="1"/>
+<line x1="725.0901863401864" y1="717" x2="725.0901863401864" y2="723" stroke="#197D96" stroke-width="1"/>
+<circle cx="700.909090909091" cy="720" r="4.8" fill="#197D96"/>
+<line x1="781.2142544952019" y1="728" x2="784.6827403041548" y2="728" stroke="#D48C38" stroke-width="2"/>
+<line x1="781.2142544952019" y1="725" x2="781.2142544952019" y2="731" stroke="#D48C38" stroke-width="1"/>
+<line x1="784.6827403041548" y1="725" x2="784.6827403041548" y2="731" stroke="#D48C38" stroke-width="1"/>
+<rect x="778.5155616581666" y="723.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="728" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">8,604</text>
+<text x="915" y="728" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">7,647</text>
+<text x="990" y="728" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">957</text>
+<text x="1070" y="728" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.986</text>
+<text x="1150" y="728" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.829</text>
+<rect x="20" y="740" width="1160" height="27" rx="3" fill="#EDF1F5"/>
+<text x="30" y="759" font-size="13" font-weight="bold" text-anchor="start" fill="#233343">General annotations</text>
+<text x="42" y="790" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Chain</text>
+<line x1="701.9852941176471" y1="786" x2="782.9619565217391" y2="786" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="665.6310260134126" y1="782" x2="723.4162358181077" y2="782" stroke="#197D96" stroke-width="2"/>
+<line x1="665.6310260134126" y1="779" x2="665.6310260134126" y2="785" stroke="#197D96" stroke-width="1"/>
+<line x1="723.4162358181077" y1="779" x2="723.4162358181077" y2="785" stroke="#197D96" stroke-width="1"/>
+<circle cx="701.9852941176471" cy="782" r="4.8" fill="#197D96"/>
+<line x1="780.9294488288165" y1="790" x2="784.7000442169478" y2="790" stroke="#D48C38" stroke-width="2"/>
+<line x1="780.9294488288165" y1="787" x2="780.9294488288165" y2="793" stroke="#D48C38" stroke-width="1"/>
+<line x1="784.7000442169478" y1="787" x2="784.7000442169478" y2="793" stroke="#D48C38" stroke-width="1"/>
+<rect x="778.4619565217391" y="785.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="790" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">8,680</text>
+<text x="915" y="790" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">7,728</text>
+<text x="990" y="790" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">952</text>
+<text x="1070" y="790" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.986</text>
+<text x="1150" y="790" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.829</text>
+<text x="42" y="821" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Region</text>
+<line x1="744.6296296296296" y1="817" x2="784.367816091954" y2="817" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="652.409420289855" y1="813" x2="763.8229521623009" y2="813" stroke="#197D96" stroke-width="2"/>
+<line x1="652.409420289855" y1="810" x2="652.409420289855" y2="816" stroke="#197D96" stroke-width="1"/>
+<line x1="763.8229521623009" y1="810" x2="763.8229521623009" y2="816" stroke="#197D96" stroke-width="1"/>
+<circle cx="744.6296296296296" cy="813" r="4.8" fill="#197D96"/>
+<line x1="778.6397889545758" y1="821" x2="787.8368728314686" y2="821" stroke="#D48C38" stroke-width="2"/>
+<line x1="778.6397889545758" y1="818" x2="778.6397889545758" y2="824" stroke="#D48C38" stroke-width="1"/>
+<line x1="787.8368728314686" y1="818" x2="787.8368728314686" y2="824" stroke="#D48C38" stroke-width="1"/>
+<rect x="779.867816091954" y="816.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="821" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1,020</text>
+<text x="915" y="821" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">696</text>
+<text x="990" y="821" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">324</text>
+<text x="1070" y="821" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.993</text>
+<text x="1150" y="821" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.914</text>
+<text x="42" y="852" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Other native feature</text>
+<line x1="654.1847826086956" y1="848" x2="785.6685082872928" y2="848" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="622.091095890411" y1="844" x2="684.0633802816901" y2="844" stroke="#197D96" stroke-width="2"/>
+<line x1="622.091095890411" y1="841" x2="622.091095890411" y2="847" stroke="#197D96" stroke-width="1"/>
+<line x1="684.0633802816901" y1="841" x2="684.0633802816901" y2="847" stroke="#197D96" stroke-width="1"/>
+<circle cx="654.1847826086956" cy="844" r="4.8" fill="#197D96"/>
+<line x1="782.983122847302" y1="852" x2="787.5831149617038" y2="852" stroke="#D48C38" stroke-width="2"/>
+<line x1="782.983122847302" y1="849" x2="782.983122847302" y2="855" stroke="#D48C38" stroke-width="1"/>
+<line x1="787.5831149617038" y1="849" x2="787.5831149617038" y2="855" stroke="#D48C38" stroke-width="1"/>
+<rect x="781.1685082872928" y="847.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="852" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1,994</text>
+<text x="915" y="852" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1,810</text>
+<text x="990" y="852" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">184</text>
+<text x="1070" y="852" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.981</text>
+<text x="1150" y="852" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.786</text>
+<text x="545" y="922" font-size="13" font-weight="normal" text-anchor="middle" fill="#233343">Performance</text>
+<text x="30" y="944" font-size="11" font-weight="normal" text-anchor="start" fill="#233343">B/LB: benign/likely benign; LP/P: likely pathogenic/pathogenic.</text>
+<text x="30" y="961" font-size="11" font-weight="normal" text-anchor="start" fill="#233343">Overlapping annotations. Minimum support: 20 variants per class.</text>
+</g></svg>

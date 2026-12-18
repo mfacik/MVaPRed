@@ -539,14 +539,40 @@ tests and aggregate benchmark results. The historical acquisition, preparation
 and benchmarking workflow is maintained separately; this GitHub checkout
 alone does not recreate the full raw-to-model experiment.
 
+### Data collections and reproducibility
+
+| Resource | Contents |
+|---|---|
+| [Benchmark datasets](https://huggingface.co/datasets/mfacik/MVaPRED_datasets/tree/70d1a5d23bfee4a3a55192e533ca7ef843aafcb7/benchmark_datasets/20261217) | Frozen allele identities, labels, group membership, B folds and archived predictions; no native score columns in this bundle |
+| [Clinical score panel](https://huggingface.co/datasets/mfacik/MVaPRED_datasets/tree/c896de7a3246db53e9a520ca69a585ab0f4aadcc/clinical_research/20261217) | Compressed score and coverage tables, pinned separately from the legacy index |
+| [Region Atlas](https://huggingface.co/datasets/mfacik/MVaPRED_datasets/tree/35a9936456e2b6bb3a4cda69b4f3ffaf7f1336e2/region_atlas/20261217) | Protein-position annotations, source provenance and original regional metrics |
+| [Research workflow](https://huggingface.co/datasets/mfacik/MVaPRED_datasets/tree/main/MVaPRed%20-%20Reproducibility) | Portable Python workflow and source manifests; original workspace inputs required |
+
+See the [benchmark data manifest](https://huggingface.co/datasets/mfacik/MVaPRED_datasets/blob/70d1a5d23bfee4a3a55192e533ca7ef843aafcb7/benchmark_datasets/20261217/manifest.json)
+for exact file identities and hashes. The root dataset manifest describes the
+original index release. The clinical and regional bundles have separate manifests.
+A full raw-to-release rerun has not been demonstrated.
+
 See [models/clinical](models/clinical), [clinical data scope](docs/CLINICAL_DATA.md)
 and [complete benchmark results](docs/benchmark/README.md) for model and data
 fingerprints, coverage and evaluation records. Raw archives, credentials and
 patient query data are not included. Upstream datasets retain their providers'
 terms; public accessibility does not automatically grant redistribution rights.
 
+## Citation
+
+Use [CITATION.cff](CITATION.cff) to cite the software. Cite the underlying
+score and annotation sources as documented in the data repository.
+
 ## Contributors
 
 Individual code and documentation contributions are recorded in the
 [project contributor history](https://github.com/mfacik/MVaPRed/graphs/contributors)
 and repository commits.
+
+## Software license
+
+Original MVaPRed source code is available under the [MIT License](LICENSE).
+Third-party data, score resources, reference sequences, annotations and any
+third-party code retain their own applicable terms; the software license does
+not grant rights over those materials.

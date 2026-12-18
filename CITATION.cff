@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use MVaPRed, please cite this software and its upstream data sources."
+title: "MVaPRed: Missense Variant Pathogenicity Predictor"
+type: software
+authors:
+  - name: "MVaPRed Group 15"
+    affiliation: "Gebze Technical University"
+repository-code: "https://github.com/mfacik/MVaPRed"
+url: "https://huggingface.co/datasets/mfacik/MVaPRED_datasets"
+abstract: "Research software integrating twelve native missense variant-effect scores using frozen Ridge logistic models and beta calibration."

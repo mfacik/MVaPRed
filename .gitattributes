@@ -4,3 +4,7 @@
 *.txt text eol=lf
 .gitattributes text eol=lf
 .gitignore text eol=lf
+
+# Preserve benchmark evidence bytes across Windows and Unix checkouts.
+models/clinical/*.tsv -text
+*.gz -text

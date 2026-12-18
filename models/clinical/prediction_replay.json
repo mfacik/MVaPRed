@@ -1,0 +1,22 @@
+[
+  {
+    "mode": "ANY_SCORE",
+    "rows": 84895,
+    "roles": {
+      "DIAGNOSTIC": 54859,
+      "C": 10016,
+      "A": 20020
+    },
+    "max_error": 0.0
+  },
+  {
+    "mode": "ALL12",
+    "rows": 45299,
+    "roles": {
+      "C": 5721,
+      "A": 9704,
+      "DIAGNOSTIC": 29874
+    },
+    "max_error": 0.0
+  }
+]

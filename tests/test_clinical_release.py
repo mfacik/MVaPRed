@@ -95,7 +95,10 @@ class ClinicalPanelTests(unittest.TestCase):
                    protein_pos='42', wt='A', mut='V', exon_number='2',
                    label='P', review_stars_min='3', mane_crossrefs_json='[["NM_000001.1","NP_000001.1","MANE Select"]]',
                    uniprot_crossrefs_json='[["P12345","P12345-1","TEST_HUMAN","Test protein"]]',
-                   region_groups_json='["DOMAIN"]', all12_native_accepted='0')
+                   region_groups_json='["DOMAIN"]',
+                   region_candidate_groups_json='["mobidb:MOBIDB_PREDICTION_NATIVE_INTERVAL:DISORDER"]',
+                   region_source_status_json='{"UniProt":"POSITION_OVERLAP","InterPro":"NO_MATCHED_NATIVE_INTERVALS"}',
+                   all12_native_accepted='0')
         row.update({f: '0.1' for f in FEATURES})
         row['GEMME'] = ''
         self.write('clinical_scores/chr1.tsv.gz', [row])
@@ -136,6 +139,9 @@ class ClinicalPanelTests(unittest.TestCase):
             ctx = got[self.key]['contexts'][0]
             self.assertNotIn('label', ctx)
             self.assertEqual(ctx['region_groups'], ['DOMAIN'])
+            self.assertEqual(ctx['region_annotation_status'], 'VERIFIED_NATIVE_OVERLAP')
+            self.assertEqual(ctx['region_candidate_groups'], ['mobidb:MOBIDB_PREDICTION_NATIVE_INTERVAL:DISORDER'])
+            self.assertEqual(ctx['region_source_status']['InterPro'], 'NO_MATCHED_NATIVE_INTERVALS')
             self.assertEqual(ctx['model']['available_features'], 11)
             self.assertEqual(ctx['model']['score'] is not None, mode == 'ANY_SCORE')
             self.assertEqual(ctx['model']['missing_features'], ['GEMME'])
@@ -145,6 +151,23 @@ class ClinicalPanelTests(unittest.TestCase):
             self.assertEqual(row['model_mode'], mode)
             self.assertEqual(row['GEMME'], 'Missing')
             self.assertEqual(row['protein_position'], '42')
+            self.assertEqual(row['region_annotation_status'], 'VERIFIED_NATIVE_OVERLAP')
+            self.assertIn('DISORDER', row['region_candidate_groups'])
+            self.assertIn('NO_MATCHED_NATIVE_INTERVALS', row['region_source_status'])
+            self.assertIn('Provisional region candidates (not confirmed)', (folder/'summary.txt').read_text())
+
+    def test_region_no_overlap_and_provisional(self):
+        cp = panel.ClinicalPanel(self.root)
+        row = next(panel.rows(cp.file('clinical_scores/chr1.tsv.gz')))
+        row['region_groups_json'] = '[]'
+        got = cp.context(row)
+        self.assertEqual(got['region_annotation_status'], 'CANDIDATE_ONLY')
+        row['region_candidate_groups_json'] = '[]'
+        got = cp.context(row)
+        self.assertEqual(got['region_annotation_status'], 'NO_REPORTED_POSITION_OVERLAP')
+        row['region_source_status_json'] = '[]'
+        with self.assertRaisesRegex(ValueError, 'Invalid region source status'):
+            cp.context(row)
 
     def test_corrupt_file_rejected(self):
         with (self.root/'clinical_scores/chr1.tsv.gz').open('ab') as f:
@@ -157,7 +180,7 @@ class ClinicalPanelTests(unittest.TestCase):
         with patch.object(client, 'Client', side_effect=AssertionError('Legacy remote store called')), \
              patch.object(client.net, 'response', side_effect=AssertionError('Network called')), \
              redirect_stdout(io.StringIO()):
-            client.main(['--assembly', 'GRCh38', '--offline', '--clinical-release', str(self.root),
+            client.main(['--assembly', 'GRCh38', '--no-regions', '--offline', '--clinical-release', str(self.root),
                          '--variant', 'chr1:123:A:G', '--output-dir', str(self.root/'cli')])
         report = next((self.root/'cli').glob('run_*/results.jsonl'))
         self.assertEqual(json.loads(report.read_text())['data_access']['model_mode'], 'ANY_SCORE')
@@ -173,7 +196,7 @@ class ClinicalPanelTests(unittest.TestCase):
             def response(url, token=None):
                 name=url.split(clinical_remote.PREFIX+'/',1)[1]
                 return io.BytesIO((self.root/name).read_bytes())
-            common=['--assembly','GRCh38','--variant','chr1:123:A:G','--output-dir',str(self.root/'remote')]
+            common=['--assembly','GRCh38','--no-regions','--variant','chr1:123:A:G','--output-dir',str(self.root/'remote')]
             with patch.object(client,'CACHE',cache), patch.object(clinical_remote,'MANIFEST',meta), \
                  patch.object(client,'Client',side_effect=AssertionError('Legacy called')), \
                  patch.object(client.net,'response',side_effect=response) as fetch, redirect_stdout(io.StringIO()):

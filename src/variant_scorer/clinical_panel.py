@@ -75,6 +75,9 @@ def benchmark_info():
     )
     profile = read_pinned(ASSETS / 'adaptive_evidence_profile.json', PROFILE_SHA)
     metrics['adaptive_evidence'] = profile
+    from .regional_benchmarks import extended_metrics, native_metrics
+    metrics['expanded_regional_metrics'] = extended_metrics()
+    metrics['native_domain_metrics'] = native_metrics()
     return metrics
 
 class ClinicalPanel:
@@ -133,13 +136,30 @@ class ClinicalPanel:
         require(pos > 0 and row['wt'] in 'ACDEFGHIKLMNPQRSTVWY' and len(row['wt']) == 1
                 and row['mut'] in 'ACDEFGHIKLMNPQRSTVWY' and len(row['mut']) == 1
                 and row['wt'] != row['mut'], 'Invalid protein substitution')
+        # Verified interval categories and provisional source hits are separate.
+        # No overlap is not evidence that the protein has no domain or feature.
+        regions = string_list(row['region_groups_json'])
+        candidates = string_list(row.get('region_candidate_groups_json', '[]'))
+        region_sources = json.loads(row.get('region_source_status_json') or '{}')
+        require(isinstance(region_sources, dict) and all(
+            isinstance(k, str) and isinstance(v, str) for k, v in region_sources.items()),
+            'Invalid region source status')
+        if regions:
+            region_status = 'VERIFIED_NATIVE_OVERLAP'
+        elif candidates:
+            region_status = 'CANDIDATE_ONLY'
+        elif region_sources:
+            region_status = 'NO_REPORTED_POSITION_OVERLAP'
+        else:
+            region_status = 'REGION_METADATA_UNAVAILABLE'
         # Keep all verified cross-references; do not invent one representative isoform.
         ctx = dict(consequence='missense', gene_id=row['gene_version'],
                    ensembl_transcript=row['transcript_version'], ensembl_protein=row['protein_version'],
                    protein_sha256=row['protein_sha256'], protein_position=pos,
                    exon=row['exon_number'], change=f"{row['wt']}{pos}{row['mut']}",
                    mane_crossrefs=man, uniprot_crossrefs=uni,
-                   region_groups=string_list(row['region_groups_json']),
+                   region_groups=regions, region_candidate_groups=candidates,
+                   region_source_status=region_sources, region_annotation_status=region_status,
                    model=model, scores={})
         if len(man) == 1:
             ctx.update(refseq_transcript=man[0][0], refseq_protein=man[0][1], role=man[0][2])

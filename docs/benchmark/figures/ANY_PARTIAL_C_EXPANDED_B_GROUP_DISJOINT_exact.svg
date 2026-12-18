@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="975" height="470" viewBox="0 0 975 470">
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial,sans-serif" font-size="12" fill="#213447">
+<text x="16" y="24" font-size="17" font-weight="bold">Exact region — ANY_PARTIAL / C_EXPANDED_B_GROUP_DISJOINT</text>
+<rect x="16" y="39" width="12" height="9" fill="#167D9C"/><text x="34" y="48">Sensitivity</text>
+<rect x="126" y="39" width="12" height="9" fill="#D58A39"/><text x="144" y="48">Specificity</text>
+<text x="796" y="48">N / AUROC</text>
+<text x="16" y="80">CHAIN</text>
+<rect x="315" y="68" width="293.3" height="8" fill="#167D9C"/>
+<rect x="315" y="78" width="385.2" height="8" fill="#D58A39"/>
+<text x="718" y="80">0.752/0.988</text>
+<text x="823" y="80">5,514 / 0.982</text>
+<text x="16" y="106">MEMBER_SIGNATURE</text>
+<rect x="315" y="94" width="290.4" height="8" fill="#167D9C"/>
+<rect x="315" y="104" width="385.1" height="8" fill="#D58A39"/>
+<text x="718" y="106">0.745/0.987</text>
+<text x="823" y="106">5,361 / 0.980</text>
+<text x="16" y="132">FAMILY</text>
+<rect x="315" y="120" width="284.2" height="8" fill="#167D9C"/>
+<rect x="315" y="130" width="383.7" height="8" fill="#D58A39"/>
+<text x="718" y="132">0.729/0.984</text>
+<text x="823" y="132">3,110 / 0.978</text>
+<text x="16" y="158">DOMAIN</text>
+<rect x="315" y="146" width="312.2" height="8" fill="#167D9C"/>
+<rect x="315" y="156" width="380.6" height="8" fill="#D58A39"/>
+<text x="718" y="158">0.801/0.976</text>
+<text x="823" y="158">1,737 / 0.980</text>
+<text x="16" y="184">DISORDER</text>
+<rect x="315" y="172" width="281.7" height="8" fill="#167D9C"/>
+<rect x="315" y="182" width="387.9" height="8" fill="#D58A39"/>
+<text x="718" y="184">0.722/0.995</text>
+<text x="823" y="184">1,555 / 0.950</text>
+<text x="16" y="210">HOMOLOGOUS_SUPERFAMILY</text>
+<rect x="315" y="198" width="311.8" height="8" fill="#167D9C"/>
+<rect x="315" y="208" width="380.4" height="8" fill="#D58A39"/>
+<text x="718" y="210">0.799/0.975</text>
+<text x="823" y="210">1,398 / 0.981</text>
+<text x="16" y="236">OTHER_NATIVE_FEATURE</text>
+<rect x="315" y="224" width="266.8" height="8" fill="#167D9C"/>
+<rect x="315" y="234" width="385.7" height="8" fill="#D58A39"/>
+<text x="718" y="236">0.684/0.989</text>
+<text x="823" y="236">1,374 / 0.973</text>
+<text x="16" y="262">TOPOLOGICAL_DOMAIN</text>
+<rect x="315" y="250" width="265.0" height="8" fill="#167D9C"/>
+<rect x="315" y="260" width="387.0" height="8" fill="#D58A39"/>
+<text x="718" y="262">0.679/0.992</text>
+<text x="823" y="262">864 / 0.985</text>
+<text x="16" y="288">REGION</text>
+<rect x="315" y="276" width="309.8" height="8" fill="#167D9C"/>
+<rect x="315" y="286" width="388.8" height="8" fill="#D58A39"/>
+<text x="718" y="288">0.794/0.997</text>
+<text x="823" y="288">785 / 0.993</text>
+<text x="16" y="314">REPEAT</text>
+<rect x="315" y="302" width="339.1" height="8" fill="#167D9C"/>
+<rect x="315" y="312" width="382.1" height="8" fill="#D58A39"/>
+<text x="718" y="314">0.870/0.980</text>
+<text x="823" y="314">294 / 0.987</text>
+<text x="16" y="340">HELIX</text>
+<rect x="315" y="328" width="266.6" height="8" fill="#167D9C"/>
+<rect x="315" y="338" width="369.4" height="8" fill="#D58A39"/>
+<text x="718" y="340">0.684/0.947</text>
+<text x="823" y="340">287 / 0.950</text>
+<text x="16" y="366">BETA_STRAND</text>
+<rect x="315" y="354" width="347.5" height="8" fill="#167D9C"/>
+<rect x="315" y="364" width="377.1" height="8" fill="#D58A39"/>
+<text x="718" y="366">0.891/0.967</text>
+<text x="823" y="366">146 / 0.992</text>
+<text x="16" y="392">TRANSMEMBRANE</text>
+<rect x="315" y="380" width="273.0" height="8" fill="#167D9C"/>
+<rect x="315" y="390" width="376.4" height="8" fill="#D58A39"/>
+<text x="718" y="392">0.700/0.965</text>
+<text x="823" y="392">135 / 0.983</text>
+<text x="16" y="418">ZINC_FINGER</text>
+<rect x="315" y="406" width="334.3" height="8" fill="#167D9C"/>
+<rect x="315" y="416" width="390.0" height="8" fill="#D58A39"/>
+<text x="718" y="418">0.857/1.000</text>
+<text x="823" y="418">94 / 0.999</text>
+<text x="16" y="444">CONSERVED_SITE</text>
+<rect x="315" y="432" width="336.8" height="8" fill="#167D9C"/>
+<rect x="315" y="442" width="371.4" height="8" fill="#D58A39"/>
+<text x="718" y="444">0.864/0.952</text>
+<text x="823" y="444">43 / 0.981</text>
+</g></svg>

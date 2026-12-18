@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="975" height="262" viewBox="0 0 975 262">
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial,sans-serif" font-size="12" fill="#213447">
+<text x="16" y="24" font-size="17" font-weight="bold">Region category — ANY_PARTIAL / A_STRICT_CANDIDATE</text>
+<rect x="16" y="39" width="12" height="9" fill="#167D9C"/><text x="34" y="48">Sensitivity</text>
+<rect x="126" y="39" width="12" height="9" fill="#D58A39"/><text x="144" y="48">Specificity</text>
+<text x="796" y="48">N / AUROC</text>
+<text x="16" y="80">PROTEIN_FAMILIES</text>
+<rect x="315" y="68" width="293.7" height="8" fill="#167D9C"/>
+<rect x="315" y="78" width="376.3" height="8" fill="#D58A39"/>
+<text x="718" y="80">0.753/0.965</text>
+<text x="823" y="80">4,902 / 0.960</text>
+<text x="16" y="106">DOMAINS</text>
+<rect x="315" y="94" width="306.9" height="8" fill="#167D9C"/>
+<rect x="315" y="104" width="368.0" height="8" fill="#D58A39"/>
+<text x="718" y="106">0.787/0.944</text>
+<text x="823" y="106">2,983 / 0.954</text>
+<text x="16" y="132">DISORDER</text>
+<rect x="315" y="120" width="182.8" height="8" fill="#167D9C"/>
+<rect x="315" y="130" width="385.1" height="8" fill="#D58A39"/>
+<text x="718" y="132">0.469/0.987</text>
+<text x="823" y="132">1,710 / 0.882</text>
+<text x="16" y="158">MEMBRANE</text>
+<rect x="315" y="146" width="280.6" height="8" fill="#167D9C"/>
+<rect x="315" y="156" width="385.3" height="8" fill="#D58A39"/>
+<text x="718" y="158">0.719/0.988</text>
+<text x="823" y="158">1,054 / 0.984</text>
+<text x="16" y="184">STRUCTURAL</text>
+<rect x="315" y="172" width="307.9" height="8" fill="#167D9C"/>
+<rect x="315" y="182" width="374.9" height="8" fill="#D58A39"/>
+<text x="718" y="184">0.789/0.961</text>
+<text x="823" y="184">803 / 0.957</text>
+<text x="16" y="210">MOLECULAR_INTERACTIONS</text>
+<rect x="315" y="198" width="371.7" height="8" fill="#167D9C"/>
+<rect x="315" y="208" width="351.0" height="8" fill="#D58A39"/>
+<text x="718" y="210">0.953/0.900</text>
+<text x="823" y="210">154 / 0.964</text>
+<text x="16" y="236">FUNCTIONAL</text>
+<rect x="315" y="224" width="297.8" height="8" fill="#167D9C"/>
+<rect x="315" y="234" width="319.1" height="8" fill="#D58A39"/>
+<text x="718" y="236">0.764/0.818</text>
+<text x="823" y="236">99 / 0.888</text>
+</g></svg>

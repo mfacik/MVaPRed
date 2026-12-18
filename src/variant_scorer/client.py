@@ -1,6 +1,7 @@
 """Standalone MVaPRed client; pinned, read-only HF data, no training."""
 import argparse
 import collections
+import copy
 import functools
 import getpass
 import hashlib
@@ -24,7 +25,7 @@ REV = '686adb20e29ead97a6e34167cebcff88b0d30bbd'
 PREFIX = 'extensions/v0.1.2-dev/'
 EXT_SHA = 'ed4c4cf932a9f0ac8114fdaa1828397e5e589c01c6d6ffa3d306772229c940e7'
 MODEL_SHA = '94bbac0976beabeb95adee75c8cda314ec91ba9c0a382a7a8bdd76a5d3fb979e'
-CFG_SHA = '23aec9584c12969506559f21bcd6a47460113ddbbfe405d9b06896330a089d3e'
+CFG_SHA = '4479e74fc1c2c395a723fb73bb93be5376ccb351f8b55e0a477d113cdd5abf71'
 NET_SHA = '7513134e62b93024fd8b1e93de488ba275bfae5e63f030da94d681a76ab39d18'
 CACHE = Path('.mvapred_cache')
 req = net.req
@@ -182,6 +183,9 @@ def main(argv=None):
     backend.add_argument('--clinical-release', type=Path, help='Use an extracted verified clinical panel instead of downloading its shards')
     backend.add_argument('--legacy', action='store_true', help='Explicitly use the original broad-coverage pinned model and data')
     ap.add_argument('--model-mode', choices=['ANY_SCORE', 'ALL12'], help='Clinical panel model (default: ANY_SCORE)')
+    regions = ap.add_mutually_exclusive_group()
+    regions.add_argument('--region-atlas', type=Path, help='Use the extracted checksum-verified Region Atlas locally')
+    regions.add_argument('--no-regions', action='store_true', help='Skip detailed region retrieval (scores unchanged)')
     ap.add_argument('--offline', action='store_true', help='No network access; use verified cache only')
     ap.add_argument('--prompt-token', action='store_true', help='Enter a private-repository read token without displaying it')
     ap.add_argument('--output-dir', type=Path, default=Path('results'), help='Parent directory for a new run folder (default: results)')
@@ -190,7 +194,7 @@ def main(argv=None):
     g.add_argument('--variant', action='append');g.add_argument('--rsid', action='append');g.add_argument('--vcf')
     a=ap.parse_args(argv)
     if a.benchmark_info:
-        if a.variant or a.rsid or a.vcf or a.clinical_release or a.model_mode or a.legacy:
+        if a.variant or a.rsid or a.vcf or a.clinical_release or a.model_mode or a.legacy or a.region_atlas or a.no_regions:
             ap.error('--benchmark-info is a standalone metadata command')
         from .clinical_panel import benchmark_info
         print(json.dumps(benchmark_info(), indent=2, allow_nan=False))
@@ -201,6 +205,7 @@ def main(argv=None):
         ap.error('--model-mode is only for the clinical model')
     if a.clinical_release:
         a.clinical_release = a.clinical_release.resolve()
+    if a.region_atlas: a.region_atlas = a.region_atlas.resolve()
     if a.vcf: a.vcf=Path(a.vcf).resolve()
     output_dir = a.output_dir.resolve()
     # Do not run this stand-alone internet client on shared ARF nodes. The original
@@ -210,6 +215,12 @@ def main(argv=None):
     token = None if a.offline else os.environ.get('HF_TOKEN')
     if a.prompt_token and not a.offline and not a.clinical_release: token=getpass.getpass('Hugging Face read token: ')
     if token and not a.clinical_release: req(token.startswith('hf_') and not any(c.isspace() for c in token),'Invalid HF token format')
+    # Share the per-invocation download cap across scores and annotations.
+    budget = Budget()
+    from .region_integration import attach_regions
+    def annotate(batch, mode):
+        return attach_regions(batch, CACHE, a.offline, token, budget, mode,
+                              a.region_atlas, a.no_regions)
     def records():
         raw=[]
         if a.rsid:
@@ -232,16 +243,19 @@ def main(argv=None):
                 panel = ClinicalPanel(a.clinical_release, a.model_mode or 'ANY_SCORE')
             else:
                 from .clinical_remote import ClinicalRemote
-                remote = ClinicalRemote(CACHE, a.offline, token, Budget())
+                remote = ClinicalRemote(CACHE, a.offline, token, budget)
                 panel = ClinicalPanel(remote.root, a.model_mode or 'ANY_SCORE', remote)
             matches = panel.query_many(k for k, _ in raw)
+            batch = []
             for k, rs in raw:
-                out = dict(matches[k])
+                out = copy.deepcopy(matches[k])
                 if rs:
                     out['rsid_resolution'] = {name:v for name,v in rs.items() if name!='variants'}
-                yield out
+                batch.append(out)
+            yield from annotate(batch, a.model_mode or 'ANY_SCORE')
             return
-        with Client(token,a.offline) as e:
+        batch = []
+        with Client(token, a.offline, budget) as e:
             for k,rs in raw:
                 out=e.query(k);out['data_access']=e.provenance()
                 out['data_access']['dataset'] = 'original_pinned_release'
@@ -251,7 +265,8 @@ def main(argv=None):
                         model['classification'] = {'P_LP_LIKE':'LP_P','B_LB_LIKE':'B_LB'}.get(model.get('classification'))
                         model['mode'] = 'LEGACY'
                 if rs:out['rsid_resolution']={k:v for k,v in rs.items() if k!='variants'}
-                yield out
+                batch.append(out)
+        yield from annotate(batch, None)
     folder, counts = write_reports(records(), local.FEATURES, output_dir)
     if a.format == 'jsonl':
         with (folder/'results.jsonl').open(encoding='utf-8') as f:

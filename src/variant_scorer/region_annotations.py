@@ -1,0 +1,196 @@
+"""Standalone, exact-protein, multi-label Region Atlas lookup (standard library)."""
+import csv
+import gzip
+import hashlib
+import json
+import re
+from collections import defaultdict
+from pathlib import Path
+
+BUCKETS = [f"{i:02x}" for i in range(32)]
+VERIFIED = {'NATIVE_REGION_EXACT_SEQUENCE', 'NATIVE_BOND_ENDPOINTS'}
+CANDIDATES = {'NATIVE_INTERVAL_CANDIDATE', 'CHAIN_RANGE_ONLY'}
+SOURCES = ('UniProt', 'InterPro', 'mobidb', 'disprot', 'SIFTS')
+BRIDGE_FIELDS = ('protein_version', 'protein_sha256', 'native_accessions_json', 'sequence')
+INTERVAL_FIELDS = ('source', 'native_accession', 'sequence_sha256', 'start1', 'end1',
+                   'native_group', 'group_name', 'category', 'evidence_tier', 'native_locator', 'scope')
+FUNCTIONAL = {'ACTIVE_SITE', 'BINDING_SITE', 'FUNCTIONAL_SITE', 'DNA_BINDING',
+              'NUCLEOTIDE_BINDING', 'CALCIUM_BINDING', 'CONSERVED_SITE', 'ZINC_FINGER',
+              'MOTIF', 'MODIFIED_RESIDUE', 'POST_TRANSLATIONAL_MODIFICATION',
+              'GLYCOSYLATION', 'DISULFIDE', 'CROSS_LINK', 'LIPIDATION'}
+
+
+def require(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with Path(path).open('rb') as f:
+        for block in iter(lambda: f.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def bucket(h):
+    require(isinstance(h, str) and re.fullmatch('[0-9a-f]{64}', h), 'Invalid protein SHA256')
+    return f"{int(h[:2], 16) % len(BUCKETS):02x}"
+
+
+def rows(path, fields):
+    with gzip.open(path, 'rt', encoding='utf8', newline='') as f:
+        reader = csv.DictReader(f, delimiter='\t')
+        require(reader.fieldnames == list(fields), 'Invalid schema: ' + str(path))
+        for row in reader:
+            require(None not in row and None not in row.values(), 'Malformed annotation row')
+            yield row
+
+
+def overlap(pos, start, end, scope):
+    return pos in (start, end) if scope == 'NATIVE_BOND_ENDPOINTS' else start <= pos <= end
+
+
+def candidate_key(r):
+    return ':'.join((r['source'], r['evidence_tier'], r['category']))
+
+
+def ids(group):
+    ipr = re.fullmatch(r'InterPro:(IPR\d+)', group)
+    pfam = re.fullmatch(r'Signature:PFAM:(PF\d+(?:\.\d+)?)', group, re.I)
+    return (ipr.group(1) if ipr else None, pfam.group(1) if pfam else None)
+
+
+def provenance(r, sources):
+    return dict(source=r['source'], native_accession=r['native_accession'],
+                sequence_sha256=r['sequence_sha256'], native_locator=r['native_locator'],
+                source_release=sources.get(r['source']), evidence_tier=r['evidence_tier'],
+                scope=r['scope'])
+
+
+def tags(hits, releases):
+    """Collapse exact same biological assertion, retaining all supporting source rows."""
+    by_tag = {}
+    for r in hits:
+        start, end = int(r['start1']), int(r['end1'])
+        key = (r['source'], r['native_group'], r['group_name'], r['category'], start, end,
+               r['scope'], r['evidence_tier'])
+        if key not in by_tag:
+            ipr, pfam = ids(r['native_group'])
+            name = r['group_name'].strip()
+            # IDs and generic feature labels are not invented full names.
+            signature = r['native_group'].split(':',2) if r['native_group'].startswith('Signature:') else None
+            missing = (not name or name == r['native_group'] or name in (ipr, pfam)
+                       or (signature is not None and len(signature)==3 and name==signature[2])
+                       or (r['source'] == 'UniProt' and r['native_group'] == 'UniProt:' + name))
+            relationship = ('BOND_ENDPOINT' if r['scope'] == 'NATIVE_BOND_ENDPOINTS'
+                            else 'RESIDUE_OVERLAP' if start == end else 'INTERVAL_OVERLAP')
+            by_tag[key] = dict(category=r['category'], name=None if missing else name,
+                               native_name=name, name_status='NOT_PROVIDED' if missing else 'SOURCE_LABEL',
+                               native_group=r['native_group'], interpro_id=ipr, pfam_id=pfam,
+                               signature_database=signature[1] if signature and len(signature)==3 else None,
+                               signature_id=signature[2] if signature and len(signature)==3 else None,
+                               start1=start, end1=end, relationship=relationship,
+                               annotation_type='FUNCTIONAL_FEATURE' if r['category'] in FUNCTIONAL else 'REGION_FEATURE',
+                               verification='VERIFIED_NATIVE' if r['scope'] in VERIFIED else 'PROVISIONAL',
+                               provenance=[])
+        p = provenance(r, releases)
+        if p not in by_tag[key]['provenance']:
+            by_tag[key]['provenance'].append(p)
+    result = [by_tag[k] for k in sorted(by_tag)]
+    # Strict spatial containment is not a database parent-child or functional assertion.
+    for i, t in enumerate(result):
+        t['tag_id'] = f'T{i+1}'
+    for t in result:
+        t['spatially_contained_in'] = [p['tag_id'] for p in result if
+            p['verification'] == t['verification'] and
+            p['relationship'] != 'BOND_ENDPOINT' and t['relationship'] != 'BOND_ENDPOINT' and
+            p['start1'] <= t['start1'] <= t['end1'] <= p['end1'] and
+            (p['start1'], p['end1']) != (t['start1'], t['end1'])]
+    return result
+
+
+class RegionAtlas:
+    """Locally cached data. The caller supplies the independently trusted manifest hash."""
+    def __init__(self, root, manifest_sha256):
+        self.root = Path(root).resolve()
+        manifest = self.root / 'manifest.json'
+        require(sha(manifest) == manifest_sha256, 'Region Atlas manifest checksum mismatch')
+        self.manifest = json.loads(manifest.read_text(encoding='utf8'))
+        require(self.manifest['schema'] == 'mvapred_region_atlas_v1', 'Region Atlas schema')
+        self.releases = self.manifest['source_releases']
+        self.metrics = json.loads(self.file('regional_metrics.json').read_text(encoding='utf8'))
+        self.metrics_by_category = defaultdict(list)
+        for r in self.metrics['rows']:
+            self.metrics_by_category[r['mode'], r['region']].append(r)
+
+    def file(self, name):
+        p = self.root / name
+        entry = self.manifest['files'][name]
+        require(p.resolve().is_relative_to(self.root) and p.is_file() and
+                p.stat().st_size == entry['bytes'] and sha(p) == entry['sha256'],
+                'Region data missing or checksum mismatch: ' + name)
+        return p
+
+    def annotate_many(self, contexts, mode=None):
+        """contexts: protein_version, protein_sha256, protein_position, wt; scores not used."""
+        require(mode in (None, 'ANY_SCORE', 'ALL12'), 'Unrecognized benchmark mode')
+        answer = [None] * len(contexts)
+        requests = defaultdict(list)
+        for i, c in enumerate(contexts):
+            h = c['protein_sha256']
+            requests[bucket(h)].append((i, c))
+        for b, batch in requests.items():
+            wanted = {(c['protein_version'], c['protein_sha256']) for _, c in batch}
+            mappings = {}
+            for r in rows(self.file(f'proteins/{b}.tsv.gz'), BRIDGE_FIELDS):
+                k = r['protein_version'], r['protein_sha256']
+                if k in wanted:
+                    require(k not in mappings, 'Duplicate protein identity')
+                    require(hashlib.sha256(r['sequence'].encode('ascii')).hexdigest() == k[1],
+                            'Protein sequence hash mismatch')
+                    mappings[k] = r['sequence'], json.loads(r['native_accessions_json'])
+            native_keys = {(a, h) for (_, h), (_, aa) in mappings.items() for a in aa}
+            intervals = defaultdict(list)
+            for r in rows(self.file(f'intervals/{b}.tsv.gz'), INTERVAL_FIELDS):
+                key = r['native_accession'], r['sequence_sha256']
+                if key in native_keys:
+                    intervals[key].append(r)
+            for i, c in batch:
+                k = c['protein_version'], c['protein_sha256']
+                base = dict(annotation_status='NO_EXACT_PROTEIN_BRIDGE', tags=[], verified_categories=[],
+                            candidate_categories=[], source_status={}, regional_benchmarks=[],
+                            benchmark_status='NOT_APPLICABLE', atlas_run=self.manifest['atlas_run'])
+                if k not in mappings:
+                    answer[i] = base
+                    continue
+                seq, accessions = mappings[k]
+                pos = int(c['protein_position'])
+                require(1 <= pos <= len(seq) and seq[pos-1] == c['wt'], 'Protein reference residue mismatch')
+                available, hit_sources, hit = set(), set(), []
+                for a in accessions:
+                    for r in intervals[a, k[1]]:
+                        available.add(r['source'])
+                        if overlap(pos, int(r['start1']), int(r['end1']), r['scope']):
+                            hit.append(r)
+                            hit_sources.add(r['source'])
+                verified = sorted({r['category'] for r in hit if r['scope'] in VERIFIED})
+                candidate = sorted({candidate_key(r) for r in hit if r['scope'] in CANDIDATES})
+                base.update(tags=tags(hit, self.releases), verified_categories=verified,
+                            candidate_categories=candidate,
+                            annotation_status='VERIFIED_NATIVE_OVERLAP' if verified else
+                            'CANDIDATE_ONLY' if candidate else 'NO_REPORTED_POSITION_OVERLAP' if available
+                            else 'NO_MATCHED_NATIVE_INTERVALS',
+                            source_status={s:'POSITION_OVERLAP' if s in hit_sources else
+                                'MATCHED_INTERVALS_NO_POSITION_OVERLAP' if s in available else
+                                'NO_MATCHED_NATIVE_INTERVALS' for s in SOURCES})
+                if mode:
+                    base['regional_benchmarks'] = [dict(r, predictor='MVaPRed',
+                        experiment=self.manifest['benchmark_model']['experiment'],
+                        primary_job=self.metrics['primary_job'], granularity='REGION_CATEGORY',
+                        scope='Cohort-level performance; overlapping strata; not individual confidence',
+                        low_support=min(r['positive'], r['negative']) < 20)
+                        for cat in verified for r in self.metrics_by_category[mode, cat]]
+                    base['benchmark_status'] = 'AVAILABLE' if base['regional_benchmarks'] else 'NO_MATCHING_BENCHMARK'
+                answer[i] = base
+        return answer

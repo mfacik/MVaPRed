@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 
 from .clinical_model import ScoreContext
+from .adaptive_evidence import AdaptiveEvidence, PROFILE_SHA
 from .evidence import load_benchmark_metrics
 
 ASSETS = Path(__file__).resolve().parents[2] / 'models' / 'clinical'
@@ -72,17 +73,20 @@ def benchmark_info():
         ASSETS / 'regional_metrics.json',
         '12b3ac87ee3d287ab42c0044a7f75990df9481c554aae6d3a0ba24e77c84a38d',
     )
+    profile = read_pinned(ASSETS / 'adaptive_evidence_profile.json', PROFILE_SHA)
+    metrics['adaptive_evidence'] = profile
     return metrics
 
 class ClinicalPanel:
-    """Read only the validated clinical release; no remote fallback or training."""
+    """Read only the validated panel, from local or pinned remote cache."""
 
-    def __init__(self, root, mode='ANY_SCORE'):
+    def __init__(self, root, mode='ANY_SCORE', remote=None):
         require(mode in MODES, 'Unknown clinical model mode')
         self.root = Path(root).resolve()
         self.mode = mode
         self.model = read_pinned(ASSETS / f'model_{mode}.json', MODEL_SHA[mode])
-        self.engine = ScoreContext(self.model, ASSETS / 'evidence_profile.json')
+        self.engine = ScoreContext(self.model, ASSETS / 'adaptive_evidence_profile.json', AdaptiveEvidence)
+        self.remote = remote
         source = read_pinned(ASSETS / 'source_manifest.json', SOURCE_SHA)
         self.source_job = source['source_job']
         self.files = {r['path'].split('/candidate/', 1)[1]: r for r in source['files']}
@@ -97,6 +101,8 @@ class ClinicalPanel:
 
     def file(self, name):
         entry = self.files[name]
+        if self.remote is not None and name not in self.verified:
+            self.remote.file(name, entry)
         path = self.root / name
         require(path.resolve().is_relative_to(self.root) and path.is_file()
                 and not any(p.is_symlink() for p in (path, *path.parents)
@@ -118,7 +124,7 @@ class ClinicalPanel:
         result = self.engine.score(native)
         model = dict(result, score=result['model_score'], threshold=self.engine.evidence.threshold,
                      mode=self.mode, available_features=12-len(missing), missing_features=missing,
-                     classification={'PATHOGENIC_LIKE': 'P_LP_LIKE', 'BENIGN_LIKE': 'B_LB_LIKE'}.get(result['binary_prediction']),
+                     classification=result['binary_prediction'],
                      warning='Research evidence only; not a clinical classification or population risk.')
         man = crossrefs(row['mane_crossrefs_json'], 3)
         uni = crossrefs(row['uniprot_crossrefs_json'], 4)
@@ -156,7 +162,7 @@ class ClinicalPanel:
                 require(k not in coverage, 'Duplicate coverage allele')
                 coverage[k] = row['mane_state']
         self.file(name)
-        for chrom in sorted({k[0] for k in wanted}):
+        for chrom in sorted({k[0] for k in wanted if coverage.get(k) == 'HAS_MANE_CONTEXT'}):
             name = f'clinical_scores/chr{chrom}.tsv.gz'
             for row in rows(self.file(name)):
                 k = allele(row)
@@ -171,7 +177,9 @@ class ClinicalPanel:
             self.file(name)
         provenance = dict(dataset='verified_clinical_panel', source_job=self.source_job,
                           model_sha256=MODEL_SHA[self.mode], model_mode=self.mode,
-                          verified_files=sorted(self.verified))
+                          verified_files=sorted(self.verified), adaptive_profile_sha256=PROFILE_SHA)
+        if self.remote is not None:
+            provenance.update(self.remote.provenance())
         results = {}
         for k in wanted:
             found = contexts[k]

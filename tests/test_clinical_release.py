@@ -12,7 +12,8 @@ from unittest.mock import patch
 import numpy as np
 from scipy.special import expit
 
-from src.variant_scorer import clinical_panel as panel, client
+from src.variant_scorer import clinical_panel as panel, client, clinical_remote
+from src.variant_scorer.adaptive_evidence import AdaptiveEvidence
 from src.variant_scorer.clinical_model import ScoreContext
 from src.variant_scorer.evidence import Evidence
 from src.variant_scorer.reporting import write_reports
@@ -54,6 +55,20 @@ class ClinicalModelTests(unittest.TestCase):
             engine.model['coefficients'][0] += .01
             with self.assertRaises(ValueError):
                 Evidence(engine.model, panel.ASSETS / 'evidence_profile.json')
+
+    def test_adaptive_high_tail_and_unresolved(self):
+        for mode in panel.MODES:
+            model = panel.read_pinned(panel.ASSETS / f'model_{mode}.json', panel.MODEL_SHA[mode])
+            ev = AdaptiveEvidence(model, panel.ASSETS / 'adaptive_evidence_profile.json')
+            high = ev.annotate(.995)
+            self.assertEqual(high['evidence'], 'PATHOGENIC_STRONG')
+            self.assertTrue(high['evidence_extrapolation'])
+            self.assertGreater(high['evidence_support_count'], 50)
+            self.assertEqual(high['evidence_interpretation'], 'POOLED_EVIDENCE_OUTSIDE_OBSERVED_RANGE')
+            mid = ev.annotate(.15)
+            self.assertEqual(mid['evidence_interpretation'], 'UNRESOLVED_BELOW_SUPPORTING_THRESHOLD')
+            self.assertEqual(mid['binary_prediction'], 'B_LB')
+            self.assertIsNone(ev.annotate(None)['binary_prediction'])
 
     def test_benchmark_info(self):
         with redirect_stdout(io.StringIO()) as stdout:
@@ -146,6 +161,32 @@ class ClinicalPanelTests(unittest.TestCase):
                          '--variant', 'chr1:123:A:G', '--output-dir', str(self.root/'cli')])
         report = next((self.root/'cli').glob('run_*/results.jsonl'))
         self.assertEqual(json.loads(report.read_text())['data_access']['model_mode'], 'ANY_SCORE')
+
+
+    def test_default_remote_and_offline_replay(self):
+        # Route the default CLI through actual cache/download code with a
+        # synthetic manifest and pinned fixture bytes, not the legacy client.
+        with tempfile.TemporaryDirectory(dir='.') as temp:
+            cache=Path(temp).resolve().relative_to(Path.cwd())
+            manifest=self.root/'manifest.json'
+            meta={'bytes': manifest.stat().st_size, 'sha256': panel.digest(manifest)}
+            def response(url, token=None):
+                name=url.split(clinical_remote.PREFIX+'/',1)[1]
+                return io.BytesIO((self.root/name).read_bytes())
+            common=['--assembly','GRCh38','--variant','chr1:123:A:G','--output-dir',str(self.root/'remote')]
+            with patch.object(client,'CACHE',cache), patch.object(clinical_remote,'MANIFEST',meta), \
+                 patch.object(client,'Client',side_effect=AssertionError('Legacy called')), \
+                 patch.object(client.net,'response',side_effect=response) as fetch, redirect_stdout(io.StringIO()):
+                client.main(common)
+                self.assertEqual(fetch.call_count,3)
+                fetch.side_effect=AssertionError('Offline network called')
+                client.main(common+['--offline'])
+            reports=sorted((self.root/'remote').glob('run_*/results.jsonl'))
+            self.assertEqual(len(reports),2)
+            a,b=(json.loads(p.read_text()) for p in reports)
+            self.assertEqual(a['contexts'],b['contexts'])
+            self.assertEqual(a['data_access']['clinical_revision'],clinical_remote.REVISION)
+            self.assertEqual(b['data_access']['downloaded_bytes_this_run'],0)
 
 
 if __name__ == '__main__':

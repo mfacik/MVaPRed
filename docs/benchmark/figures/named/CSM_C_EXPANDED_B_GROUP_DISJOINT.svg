@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="359" viewBox="0 0 1200 359">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, sans-serif">
+<text x="30" y="35" font-size="23" font-weight="bold" text-anchor="start" fill="#233343">Named binding site or domain performance</text>
+<text x="30" y="62" font-size="16" font-weight="normal" text-anchor="start" fill="#233343">CSM | Expanded C</text>
+<circle cx="36" cy="91" r="5" fill="#197D96"/>
+<text x="48" y="96" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Sensitivity</text>
+<rect x="160" y="86" width="10" height="10" fill="#D48C38"/>
+<text x="177" y="96" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Specificity</text>
+<text x="310" y="96" font-size="12" font-weight="normal" text-anchor="start" fill="#233343">Lines: archived 95% confidence intervals</text>
+<text x="835" y="120" font-size="12" font-weight="bold" text-anchor="middle" fill="#233343">N</text>
+<text x="915" y="120" font-size="12" font-weight="bold" text-anchor="middle" fill="#233343">B/LB</text>
+<text x="990" y="120" font-size="12" font-weight="bold" text-anchor="middle" fill="#233343">LP/P</text>
+<text x="1070" y="120" font-size="12" font-weight="bold" text-anchor="middle" fill="#233343">AUROC</text>
+<text x="1150" y="120" font-size="12" font-weight="bold" text-anchor="middle" fill="#233343">MCC</text>
+<line x1="300.0" y1="123" x2="300.0" y2="259" stroke="#E2E7EC" stroke-width="1"/>
+<text x="300.0" y="281" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.0</text>
+<line x1="398.0" y1="123" x2="398.0" y2="259" stroke="#E2E7EC" stroke-width="1"/>
+<text x="398.0" y="281" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.2</text>
+<line x1="496.0" y1="123" x2="496.0" y2="259" stroke="#E2E7EC" stroke-width="1"/>
+<text x="496.0" y="281" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.4</text>
+<line x1="594.0" y1="123" x2="594.0" y2="259" stroke="#E2E7EC" stroke-width="1"/>
+<text x="594.0" y="281" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.6</text>
+<line x1="692.0" y1="123" x2="692.0" y2="259" stroke="#E2E7EC" stroke-width="1"/>
+<text x="692.0" y="281" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.8</text>
+<line x1="790.0" y1="123" x2="790.0" y2="259" stroke="#E2E7EC" stroke-width="1"/>
+<text x="790.0" y="281" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1.0</text>
+<rect x="20" y="120" width="1160" height="27" rx="3" fill="#EDF1F5"/>
+<text x="30" y="139" font-size="13" font-weight="bold" text-anchor="start" fill="#233343">Named binding sites and domains</text>
+<text x="42" y="170" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Dna binding region</text>
+<line x1="751.5686274509803" y1="166" x2="790.0" y2="166" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="704.3192873303167" y1="162" x2="780.5769230769231" y2="162" stroke="#197D96" stroke-width="2"/>
+<line x1="704.3192873303167" y1="159" x2="704.3192873303167" y2="165" stroke="#197D96" stroke-width="1"/>
+<line x1="780.5769230769231" y1="159" x2="780.5769230769231" y2="165" stroke="#197D96" stroke-width="1"/>
+<circle cx="751.5686274509803" cy="162" r="4.8" fill="#197D96"/>
+<line x1="790.0" y1="170" x2="790.0" y2="170" stroke="#D48C38" stroke-width="2"/>
+<line x1="790.0" y1="167" x2="790.0" y2="173" stroke="#D48C38" stroke-width="1"/>
+<line x1="790.0" y1="167" x2="790.0" y2="173" stroke="#D48C38" stroke-width="1"/>
+<rect x="785.5" y="165.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="170" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">72</text>
+<text x="915" y="170" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">21</text>
+<text x="990" y="170" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">51</text>
+<text x="1070" y="170" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.993</text>
+<text x="1150" y="170" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.880</text>
+<text x="42" y="201" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Kinase domain</text>
+<line x1="735.5555555555555" y1="197" x2="781.453488372093" y2="197" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="687.6869328493649" y1="193" x2="772.5" y2="193" stroke="#197D96" stroke-width="2"/>
+<line x1="687.6869328493649" y1="190" x2="687.6869328493649" y2="196" stroke="#197D96" stroke-width="1"/>
+<line x1="772.5" y1="190" x2="772.5" y2="196" stroke="#197D96" stroke-width="1"/>
+<circle cx="735.5555555555555" cy="193" r="4.8" fill="#197D96"/>
+<line x1="772.2405934343435" y1="201" x2="788.4664699255486" y2="201" stroke="#D48C38" stroke-width="2"/>
+<line x1="772.2405934343435" y1="198" x2="772.2405934343435" y2="204" stroke="#D48C38" stroke-width="1"/>
+<line x1="788.4664699255486" y1="198" x2="788.4664699255486" y2="204" stroke="#D48C38" stroke-width="1"/>
+<rect x="776.953488372093" y="196.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="201" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">389</text>
+<text x="915" y="201" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">344</text>
+<text x="990" y="201" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">45</text>
+<text x="1070" y="201" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.983</text>
+<text x="1150" y="201" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">0.863</text>
+<text x="42" y="232" font-size="13" font-weight="normal" text-anchor="start" fill="#233343">Zinc finger</text>
+<line x1="790.0" y1="228" x2="790.0" y2="228" stroke="#B7C2CC" stroke-width="1.5"/>
+<line x1="790.0" y1="224" x2="790.0" y2="224" stroke="#197D96" stroke-width="2"/>
+<line x1="790.0" y1="221" x2="790.0" y2="227" stroke="#197D96" stroke-width="1"/>
+<line x1="790.0" y1="221" x2="790.0" y2="227" stroke="#197D96" stroke-width="1"/>
+<circle cx="790.0" cy="224" r="4.8" fill="#197D96"/>
+<line x1="790.0" y1="232" x2="790.0" y2="232" stroke="#D48C38" stroke-width="2"/>
+<line x1="790.0" y1="229" x2="790.0" y2="235" stroke="#D48C38" stroke-width="1"/>
+<line x1="790.0" y1="229" x2="790.0" y2="235" stroke="#D48C38" stroke-width="1"/>
+<rect x="785.5" y="227.5" width="9" height="9" fill="#D48C38"/>
+<text x="835" y="232" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">167</text>
+<text x="915" y="232" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">135</text>
+<text x="990" y="232" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">32</text>
+<text x="1070" y="232" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1.000</text>
+<text x="1150" y="232" font-size="12" font-weight="normal" text-anchor="middle" fill="#233343">1.000</text>
+<text x="545" y="302" font-size="13" font-weight="normal" text-anchor="middle" fill="#233343">Performance</text>
+<text x="30" y="324" font-size="11" font-weight="normal" text-anchor="start" fill="#233343">B/LB: benign/likely benign; LP/P: likely pathogenic/pathogenic.</text>
+<text x="30" y="341" font-size="11" font-weight="normal" text-anchor="start" fill="#233343">Overlapping annotations. Minimum support: 20 variants per class.</text>
+</g></svg>

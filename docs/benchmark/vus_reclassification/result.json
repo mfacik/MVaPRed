@@ -1,0 +1,23 @@
+{
+  "status": "COMPLETE_REVIEW_REQUIRED",
+  "total_vus": 15509,
+  "cohorts": {
+    "FULL": 15509,
+    "B_GROUP_DISJOINT": 7441,
+    "EXPOSURE_SCREENED": 9,
+    "HIGH_CONFIDENCE": 1
+  },
+  "training_groups": 5957,
+  "training_alleles": 35807,
+  "models_retrained": false,
+  "thresholds_changed": false,
+  "prospective_validation": false,
+  "universal_independence_certified": false,
+  "sources": {
+    "output/audits/vus_reclassification_v1/20261218T200521Z/VUS_RECLASSIFIED_FULL.tsv.gz": "8899c65008167c88bd3536c9915d3039001aa0506c60c86203c0b5d22748f18f",
+    "data/derived/master_benchmark_primary_split_v1/20261217T094019812714Z/datasets/groups/D_ALL_MISSENSE.tsv.gz": "1577b5a8bd1ec1fe4f8dfa65e318be77655daf24b0b0d398ccf44f3d770a0adf",
+    "data/derived/master_benchmark_primary_split_v1/20261217T094019812714Z/datasets/group_membership.tsv.gz": "2a698da15dbbdfa3354147112be26d1d55ae4a69a9ec45bf8d971ec7e0d37f82",
+    "scripts/master_benchmark_region_report_v1/model_ANY_SCORE.json": "4a2b84ff77c9492d3800d39ccd7403367e9526f916d42e5aa8ffcc0e596aded0",
+    "scripts/master_benchmark_region_report_v1/model_ALL12.json": "ee64c7c88832b8480b755b1020c207a238533bd7f6be5ba1c9ff596c3a6e85c4"
+  }
+}

@@ -6,8 +6,6 @@ MVaPRed is a command-line metapredictor designed to assess the pathogenic potent
 
 The scoring framework combines a curated database of precomputed variant scores with transcript-specific protein mapping. The prediction models use ridge-regularized logistic regression and beta calibration. The verified clinical panel includes Region Atlas annotations and supports the evaluation of predictive performance across distinct protein regions.
 
-> **Research and educational use only.** MVaPRed provides computational evidence, not clinical variant classification or a stand-alone diagnostic result.
-
 ## Scope
 
 - Human missense SNVs on GRCh38, chromosomes 1–22, X and Y, using 1-based genomic coordinates.

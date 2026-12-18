@@ -3,7 +3,7 @@ import re
 
 from .region_remote import REVISION, MANIFEST, RemoteRegionAtlas, local_atlas
 from .region_annotations import require
-from .regional_benchmarks import ligand_index, region_keys, metrics_for, METRICS_SHA, NATIVE_SHA, LIGAND_SHA
+from .regional_benchmarks import region_keys, metrics_for, METRICS_SHA, NATIVE_SHA
 
 # Standard 20 amino acid one-letter codes
 AA = 'ACDEFGHIKLMNPQRSTVWY'
@@ -42,7 +42,8 @@ def attach_regions(records, cache, offline, token, budget, mode=None,
     atlas = local_atlas(local_path) if local_path else RemoteRegionAtlas(cache, offline, token, budget)
     # Region membership is independent of the selected predictor.
     found = atlas.annotate_many(queries)
-    supplements = ligand_index()
+    # No ligand qualifier supplement ships with this release (see region_keys).
+    supplements = None
     require(len(found) == len(contexts), 'Region context count mismatch')
 
     for c, result in zip(contexts, found):
@@ -96,7 +97,7 @@ def attach_regions(records, cache, offline, token, budget, mode=None,
             info.update(region_atlas_revision=REVISION, region_atlas_manifest_sha256=MANIFEST['sha256'],
                         region_atlas_run=atlas.manifest['atlas_run'],
                         regional_metrics_sha256=METRICS_SHA, native_domain_metrics_sha256=NATIVE_SHA,
-                        ligand_supplement_sha256=LIGAND_SHA if supplements is not None else None,
+                        ligand_supplement_sha256=None,
                         region_access='local_release' if local_path else 'pinned_remote_cache',
                         downloaded_bytes_this_run=budget.used)
             r['data_access'] = info

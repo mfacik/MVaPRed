@@ -84,6 +84,7 @@ class Store:
             req(p.is_file() and local.fingerprint(p) == self.seen[name], 'Cache changed during query ' + name)
             return p
         # Download to a temp file, check hash, and hard-link into place
+        downloaded = False        
         if not p.is_file():
             req(not self.offline, 'Offline cache missing: ' + name)
             self.budget.reserve(size)
@@ -101,14 +102,16 @@ class Store:
                 req(total == size and digest.hexdigest() == h, 'Remote file checksum mismatch ' + name)
                 try:
                     os.link(tmp, p)
+                    downloaded = True  # p is a hard link to the bytes hashed above                    
                 except FileExistsError:
                     pass  # another process installed the file; verify below
             finally:
                 Path(tmp).unlink(missing_ok=True)
             print('DOWNLOAD VERIFIED', name, total, 'bytes', file=sys.stderr, flush=True)
-        # Final check on the cached file before returning its path
+        # Final check on the cached file before returning its path.
+        # A file we just downloaded was hashed while streaming, so it is not hashed again.        
         fp = local.fingerprint(p)
-        req(p.stat().st_size == size and net.sha(p) == h and local.fingerprint(p) == fp, 'Cached file checksum mismatch ' + name)
+        req(p.stat().st_size == size and (downloaded or net.sha(p) == h) and local.fingerprint(p) == fp, 'Cached file checksum mismatch ' + name)
         self.seen[name] = fp
         return p
 
@@ -151,7 +154,7 @@ class Client(local.Engine):
             n = (self.roots['provean'] / ('chr'+c) / 'scores.npz').as_posix()
             req(self.pins[n] == m['files']['scores/PROVEAN/chr'+c+'/scores.npz']['sha256'], 'PROVEAN source pin mismatch')
         # Cache recent array loads and load reference/protein indexes
-        self.load = functools.lru_cache(maxsize=6)(self._load)
+        self.load = functools.lru_cache(maxsize=local.CACHE_SIZE)(self._load)
         self.rasp = RemoteRaSP(self.ext)
         try:
             self.refs = local.d.load_refs({'expected':{'MANE Select':19167,'MANE Plus Clinical':74},'expected_holds':126}, {k:self.verified(n) for k,n in iq['ref'].items()})

@@ -46,6 +46,7 @@ class ClinicalRemote:
         fd, tmp = tempfile.mkstemp(dir=path.parent, prefix='.clinical-', suffix='.part')
         digest = hashlib.sha256()
         total = 0
+        linked = False
 
         # Stream the file to a temp file and check size + hash as it downloads
         try:
@@ -60,13 +61,14 @@ class ClinicalRemote:
             # Link the finished temp file into the cache path
             try:
                 os.link(tmp, path)
+                linked = True  # path is a hard link to the bytes hashed above
             except FileExistsError:
-                pass
+                pass  # another process installed the file; verify it below
         finally:
             Path(tmp).unlink(missing_ok=True)
 
-        # Verify the final cached file one more time
-        net.req(path.stat().st_size == size and net.sha(path) == sha,
+           # Verify the final cached file. It is hashed again only if another process installed it.
+        net.req(path.stat().st_size == size and (linked or net.sha(path) == sha),
                 'Clinical cache checksum mismatch: ' + name)
         import sys
         print('DOWNLOAD VERIFIED', name, total, 'bytes', file=sys.stderr, flush=True)

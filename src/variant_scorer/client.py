@@ -21,6 +21,7 @@ from .reporting import write_reports
 from .score_scale import display_fields
 from .model_names import CLI_MODES, cli_mode, model_name
 
+# Pinned Hugging Face dataset commits and SHA-256 checksums
 REPO = 'mfacik/MVaPRED_datasets'
 BASE = 'be1c3c8be45e92708363769fb78b046abf0dfca9'
 REV = '686adb20e29ead97a6e34167cebcff88b0d30bbd'
@@ -34,15 +35,18 @@ req = net.req
 
 class Budget:
     def __init__(self, limit=1024**3):
+        # Track how many bytes we can still download in this run
         self.limit = limit
         self.used = 0
     def reserve(self, n):
+        # Stop if this download would go over the cap
         req(0 <= n <= self.limit - self.used, 'Download cap reached; rerun to reuse completed cache or split input')
         self.used += n
 
 class Store:
     """One immutable remote manifest and its local cache. Fail closed on integrity/network error."""
     def __init__(self, root, revision, prefix, manifest_sha, token, offline, budget):
+        # Set up cache paths and remote base URL for this manifest
         self.root = Path(root)
         self.revision = revision
         self.base = 'https://huggingface.co/datasets/' + REPO + '/resolve/' + revision + '/' + prefix
@@ -52,28 +56,34 @@ class Store:
         self.budget = budget
         self.seen = {}
         p = self.path('manifest.json')
+        # Download the manifest if it is not cached yet
         if not p.is_file():
             req(not offline, 'Offline manifest missing: ' + str(p))
             data = net.small(self.base + 'manifest.json', token, 2*1024**2)
             self.budget.reserve(len(data))
             req(hashlib.sha256(data).hexdigest() == manifest_sha, 'Remote manifest hash mismatch')
             net.write_atomic(p, data)
+        # Verify the cached manifest before trusting its file list
         req(net.sha(p) == manifest_sha, 'Cached manifest hash mismatch: ' + str(p))
         self.manifest = json.loads(p.read_text(encoding='utf-8'))
         req(self.manifest['repository'] == REPO and self.manifest['genome'] == 'GRCh38' and self.manifest['mane'] == '1.5', 'Manifest identity mismatch')
     def path(self, name):
+        # Reject traversal or weird paths, then resolve safely inside root
         p = PurePosixPath(name)
         req(bool(name) and not p.is_absolute() and '..' not in p.parts and '\\' not in name and p.as_posix() == name, 'Invalid remote path')
         return net.safe(self.root / name)
     def file(self, name):
+        # Look up expected size and hash from the pinned manifest
         req(name in self.manifest['files'], 'Unpinned remote file ' + name)
         p = self.path(name)
         x = self.manifest['files'][name]
         size, h = x['bytes'], x['sha256']
         req(type(size) is int and 0 < size <= 1024**3 and re.fullmatch('[0-9a-f]{64}', h), 'Invalid manifest file metadata')
+        # Make sure files we already read did not change mid-run
         if name in self.seen:
             req(p.is_file() and local.fingerprint(p) == self.seen[name], 'Cache changed during query ' + name)
             return p
+        # Download to a temp file, check hash, and hard-link into place
         if not p.is_file():
             req(not self.offline, 'Offline cache missing: ' + name)
             self.budget.reserve(size)
@@ -96,6 +106,7 @@ class Store:
             finally:
                 Path(tmp).unlink(missing_ok=True)
             print('DOWNLOAD VERIFIED', name, total, 'bytes', file=sys.stderr, flush=True)
+        # Final check on the cached file before returning its path
         fp = local.fingerprint(p)
         req(p.stat().st_size == size and net.sha(p) == h and local.fingerprint(p) == fp, 'Cached file checksum mismatch ' + name)
         self.seen[name] = fp
@@ -103,6 +114,7 @@ class Store:
 
 class RemoteRaSP(PortableLookup):
     def __init__(self, store):
+        # Connect RaSP portable lookups to our verified Store
         self.store = store
         super().__init__(store.root, store.manifest_sha)
     def verified(self, name):
@@ -113,6 +125,7 @@ class RemoteRaSP(PortableLookup):
 class Client(local.Engine):
     """Use the frozen local biological engine; only the file transport changes."""
     def __init__(self, token=None, offline=False, budget=None):
+        # Pin configs, model metadata, and both base/extension manifests
         self.budget = budget if budget is not None else Budget()
         q = json.loads(local.pin(local.CFG, CFG_SHA).read_text(encoding='utf-8'))
         iq = json.loads(local.pin(q['index_config']['path'], q['index_config']['sha256']).read_text(encoding='utf-8'))
@@ -137,6 +150,7 @@ class Client(local.Engine):
         for c in local.b.CHROMS:
             n = (self.roots['provean'] / ('chr'+c) / 'scores.npz').as_posix()
             req(self.pins[n] == m['files']['scores/PROVEAN/chr'+c+'/scores.npz']['sha256'], 'PROVEAN source pin mismatch')
+        # Cache recent array loads and load reference/protein indexes
         self.load = functools.lru_cache(maxsize=6)(self._load)
         self.rasp = RemoteRaSP(self.ext)
         try:
@@ -150,9 +164,11 @@ class Client(local.Engine):
                     idx[x['sequence_sha256']].append(x)
                 self.protein[f] = idx
         except BaseException:
+            # Close RaSP resources if startup fails halfway through
             self.rasp.close()
             raise
     def verified(self, n):
+        # Route PROVEAN files to the extension store and other files to the base store
         p = Path(n)
         if p.parent.parent == self.roots['provean'] and p.name == 'scores.npz':
             return self.ext.file('scores/PROVEAN/'+p.parent.name+'/scores.npz')
@@ -160,9 +176,11 @@ class Client(local.Engine):
         req(key in self.mapping, 'No approved remote source for '+key)
         return self.base.file(self.mapping[key])
     def provenance(self):
+        # Return a summary of pinned revisions, hashes, and downloaded bytes
         return dict(base_revision=BASE, extension_revision=REV, base_manifest_sha256=self.base.manifest_sha, extension_manifest_sha256=EXT_SHA, model_sha256=MODEL_SHA, base_files=sorted(self.base.seen), extension_files=sorted(self.ext.seen), downloaded_bytes_this_run=self.budget.used)
 
 def rsid_keys(rs, offline):
+    # Resolve an rsID to GRCh38 variant keys using cache or network
     req(re.fullmatch(r'rs[1-9]\d{0,19}',rs,re.I), 'Invalid rsID')
     rs = rs.lower()
     p = net.safe(CACHE/'rsids'/(rs+'.json'))
@@ -178,6 +196,7 @@ def rsid_keys(rs, offline):
     return x, keys
 
 def main(argv=None):
+    # Parse CLI arguments for inputs, model backend, caching, and output format
     ap=argparse.ArgumentParser(description='MVaPRed educational GRCh38 missense scoring; Windows/Linux/macOS/WSL')
     ap.add_argument('--assembly', choices=['GRCh38'])
     ap.add_argument('--benchmark-info', action='store_true', help='Print validated clinical-model cohort metrics (no data retrieval)')
@@ -195,12 +214,14 @@ def main(argv=None):
     g=ap.add_mutually_exclusive_group()
     g.add_argument('--variant', action='append');g.add_argument('--rsid', action='append');g.add_argument('--vcf')
     a=ap.parse_args(argv)
+    # Handle standalone benchmark metadata printing and exit early
     if a.benchmark_info:
         if a.variant or a.rsid or a.vcf or a.clinical_release or a.model_mode or a.legacy or a.region_atlas or a.no_regions:
             ap.error('--benchmark-info is a standalone metadata command')
         from .clinical_panel import benchmark_info
         print(json.dumps(benchmark_info(), indent=2, allow_nan=False))
         return
+    # Validate required input flags and option combinations
     if not a.assembly or not (a.variant or a.rsid or a.vcf):
         ap.error('--assembly and one variant input are required')
     if a.model_mode and a.legacy:
@@ -216,6 +237,7 @@ def main(argv=None):
     # staged TRUBA CLI remains the supported prefetch/compute workflow there.
     req(resource_guard.host_kind(socket.gethostname().split('.')[0])=='unknown' and not os.environ.get('SLURM_JOB_ID'), 'Use the original TRUBA prefetch/compute workflow on HPC')
     os.chdir(Path(__file__).resolve().parents[2])
+    # Read and optionally validate the Hugging Face token
     token = None if a.offline else os.environ.get('HF_TOKEN')
     if a.prompt_token and not a.offline and not a.clinical_release: token=getpass.getpass('Hugging Face read token: ')
     if token and not a.clinical_release: req(token.startswith('hf_') and not any(c.isspace() for c in token),'Invalid HF token format')
@@ -226,6 +248,7 @@ def main(argv=None):
         return attach_regions(batch, CACHE, a.offline, token, budget, mode,
                               a.region_atlas, a.no_regions)
     def records():
+        # Collect and validate input variants from rsIDs, CLI strings, or VCF
         raw=[]
         if a.rsid:
             req(len(a.rsid)<=20,'Limit 20 rsIDs per run')
@@ -239,6 +262,7 @@ def main(argv=None):
                 req(len(raw)<=1000,'Batch limit 1000 valid alleles; split file')
         req(len(raw)<=1000,'Batch limit 1000 alleles; split file')
         if not raw: return
+        # Score with the clinical panel by default
         if not a.legacy:
             # New clinical models must receive the exact recovered panel scores.
             # Never silently substitute scores from the original remote release.
@@ -258,6 +282,7 @@ def main(argv=None):
                 batch.append(out)
             yield from annotate(batch, selected_mode)
             return
+        # Score with the legacy pinned engine when --legacy is set
         batch = []
         with Client(token, a.offline, budget) as e:
             for k,rs in raw:
@@ -273,6 +298,7 @@ def main(argv=None):
                 if rs:out['rsid_resolution']={k:v for k,v in rs.items() if k!='variants'}
                 batch.append(out)
         yield from annotate(batch, None)
+    # Write report files and print the requested terminal summary
     folder, counts = write_reports(records(), local.FEATURES, output_dir)
     if a.format == 'jsonl':
         with (folder/'results.jsonl').open(encoding='utf-8') as f:

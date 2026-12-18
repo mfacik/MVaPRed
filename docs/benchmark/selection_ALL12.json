@@ -1,0 +1,10 @@
+{
+  "mode": "ALL12",
+  "development_AP": {
+    "ridge": 0.835247574743944,
+    "gaussian_nb": 0.7669739453072932,
+    "shrinkage_lda": 0.8220511999331812
+  },
+  "selected": "ridge",
+  "selection_scope": "B only, nested grouped OOF"
+}

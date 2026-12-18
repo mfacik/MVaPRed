@@ -1419,3 +1419,9 @@ The evidence bands are the archived research cutoffs. Out-of-calibration scores 
 
 
 [Coverage](../../models/clinical/cohort_coverage.tsv) · [Native domain metrics](../../models/clinical/native_domain_metrics.tsv) · [Expanded cohort deltas](../../models/clinical/expanded_deltas.tsv) · [Prediction replay](../../models/clinical/prediction_replay.json)
+
+## Primary development comparison
+
+The [single-feature OOF table](single_predictors.tsv) and [matched complete-case table](matched_complete_comparison.tsv) are unchanged aggregate exports from primary benchmark job 7232987. Original evidence archive SHA-256: `1d6b945df0a467164bebcba570cdf52d1897de92cabf17ee6d27ec70b9331f1a`.
+
+[ANY_SCORE selection](selection_ANY_SCORE.json) · [ALL12 selection](selection_ALL12.json) · [Ridge pooled B OOF metrics](ridge_B_oof.tsv). All originate from the same primary benchmark archive; the Ridge table is a two-row subset of its binary metrics.

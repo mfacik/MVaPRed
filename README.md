@@ -6,17 +6,241 @@ MVaPRed is a command-line metapredictor designed to assess the pathogenic potent
 
 The scoring framework combines a curated database of precomputed variant scores with transcript-specific protein mapping. The prediction models use ridge-regularized logistic regression and beta calibration. The verified clinical panel includes Region Atlas annotations and supports the evaluation of predictive performance across distinct protein regions.
 
+> **Research and educational use only.** MVaPRed provides computational evidence, not clinical variant classification or a stand-alone diagnostic result.
+
 ## Scope
 
 - Human missense SNVs on GRCh38, chromosomes 1–22, X and Y, using 1-based genomic coordinates.
 - Genomic variant, dbSNP rsID, VCF and compressed VCF input.
 - Transcript-specific consequences in validated MANE Select and MANE Plus Clinical contexts (MANE v1.5).
-- Twelve component scores, binary B/LB versus LP/P research predictions, and separate research likelihood-ratio evidence levels in the clinical panel.
+- Twelve component scores, binary B/LB versus LP/P research predictions, and separate likelihood-ratio evidence levels.
+- The default scoring panel covers verified clinical alleles; it is not the complete genome-wide MASTER collection.
 - Checksum-verified clinical score shards from a pinned Hugging Face commit, with a local cache. The original broad-coverage model is separately available through the explicit legacy option; scores from the releases are not mixed.
 - Available verified Region Atlas groups, including protein domains, functional sites, motifs and disorder, in the clinical panel.
 - Separate results for distinct transcript and protein contexts, with source provenance and explicit missing values.
 
-## Component scores
+## Installation
+
+Python 3.10 or 3.11 is recommended. The command-line implementation uses NumPy and SciPy as its third-party runtime dependencies.
+
+```bash
+git clone https://github.com/mfacik/MVaPRed.git
+cd MVaPRed
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+## Usage and Output
+
+The MVaPRed [data repository](https://huggingface.co/datasets/mfacik/MVaPRED_datasets) is hosted on Hugging Face. The default clinical panel is publicly accessible at a checksum-pinned commit. Optional authentication is provided through `--prompt-token` or `HF_TOKEN` if access restrictions change.
+
+### Variant Input
+
+MVaPRed supports individual genomic variants, dbSNP identifiers, and batch queries through VCF files.
+
+```bash
+# Query by dbSNP identifier
+python mvapred.py --assembly GRCh38 --rsid rs334
+
+# Query by genomic coordinates
+python mvapred.py --assembly GRCh38 --variant chr11:5227002:T:A
+
+# Batch variant analysis
+python mvapred.py --assembly GRCh38 --vcf variants.vcf
+
+# Offline analysis using cached data
+python mvapred.py --assembly GRCh38 --offline --rsid rs334
+```
+
+Genomic coordinates follow the GRCh38 assembly and use 1-based positioning. Both standard and compressed VCF files are supported.
+
+### Verified Clinical Panel
+
+The default clinical panel (175,595 recovered clinical context rows,
+178,201 clinical alleles in the coverage inventory) downloads coverage metadata and only the required chromosome shards. A separately downloaded local copy is optional:
+
+```bash
+python mvapred.py --benchmark-info
+python mvapred.py --assembly GRCh38 --offline --clinical-release /path/to/mvapred_clinical_research --region-atlas /path/to/region_atlas --model-mode ANY_SCORE --variant chr11:5227002:T:A
+```
+
+Use `--model-mode ALL12` to require all twelve native scores. An allele outside the
+verified clinical panel receives an explicit HOLD. The clinical mode does not use
+the original remote predictor shards or silently fall back to a different model.
+The full MASTER index is not part of the clinical panel. For original broad-coverage scoring, explicitly pass `--legacy`; that model is not the model evaluated in the new benchmark.
+See [clinical data scope](docs/CLINICAL_DATA.md).
+
+### Output Files
+
+Each successful analysis creates a unique directory under `results/` containing the following files:
+
+| File | Description |
+|---|---|
+| `summary.txt` | Human-readable variant analysis report |
+| `results.csv` | Structured, semicolon-separated results with UTF-8 BOM encoding |
+| `results.jsonl` | Machine-readable results containing original numerical values, technical status information, and detailed provenance |
+
+### Reported Information
+
+The reporting framework organizes variant-level results across the following categories:
+
+| Category | Reported information |
+|---|---|
+| Genomic identity | Genome assembly, chromosome, genomic position, reference and alternative alleles, rsID |
+| Gene information | Gene symbol and gene identifiers |
+| Transcript information | Transcript accession, version, MANE status, and exon number |
+| Protein information | Versioned MANE protein identity; verified UniProt cross-references in the clinical panel |
+| Amino acid substitution | Protein position, reference and alternative amino acids |
+| Component scores | Individual scores from the 12 integrated score features |
+| Pathogenicity prediction | Calibrated research score, likelihood-ratio evidence and a separate binary benchmark prediction |
+| Biological annotations | All overlapping verified and provisional Region Atlas annotations, source names, IDs, positions and provenance |
+| Benchmark performance | Applicable regional cohort metrics in variant output; global and regional aggregates using `--benchmark-info` |
+| Provenance | Data source, predictor version, mapping evidence, and score retrieval method |
+
+Results are reported separately for each supported transcript and protein context, preserving isoform-specific differences. Unresolved component scores are reported as `Missing`.
+
+### Additional Options
+
+| Argument | Description |
+|---|---|
+| `--output-dir` | Specifies the output directory |
+| `--format jsonl` | Returns machine-readable results through standard output |
+| `--offline` | Restricts queries to locally cached data |
+| `--prompt-token` | Prompts for optional secure authentication |
+| `--clinical-release` | Reads the verified local clinical panel |
+| `--region-atlas` | Reads the checksum-verified local Region Atlas |
+| `--no-regions` | Skips detailed Atlas annotations without modifying scores |
+| `--model-mode` | Selects ANY_SCORE (default) or ALL12 in clinical mode |
+| `--legacy` | Explicitly select the original model and score release |
+| `--benchmark-info` | Displays the clinical models' global and regional aggregate results |
+
+The console provides a concise analysis summary and the locations of the generated output files.
+
+### Example Output
+
+A score-only run against the verified local clinical panel was executed for
+the following genomic SNV. The same query is supported through the default
+remote clinical panel:
+
+```bash
+python mvapred.py --assembly GRCh38 --variant chr11:193112:C:T --no-regions
+```
+
+Selected lines from the actual generated report:
+
+```text
+Variant: 11:193112:C:T | rsID: -
+ENSG00000188076.3 | R5C | MANE Select
+MVaPRed score: 0.00060660665 | Threshold: 0.32160674
+Available scores: 11/12
+Model mode: ANY_SCORE | Research evidence: Benign Moderate
+Likelihood ratio: 0.0068267606 | 95% interval: [5.406672133663115e-05, 0.04337623571910457] | Support: 1432
+Binary benchmark prediction: B/LB (binary group) (not a clinical class)
+Research interpretation: SUPPORTS_BINARY_GROUP
+```
+
+This example demonstrates output format and missing-score handling, not
+clinical correctness. The complete report includes native component scores
+and source provenance.
+
+## Data Coverage
+
+| Collection | Size | Interpretation |
+|---|---:|---|
+| Clinical allele coverage inventory | 178,201 | Includes alleles without an exact MANE consequence |
+| Recovered clinical context rows | 175,595 | Transcript/protein-specific rows; may contain missing scores |
+| A candidate benchmark | 20,020 | Scorable original exposure-screened evaluation alleles |
+| B development | 35,807 | Training, model selection and calibration alleles |
+| C temporal candidate benchmark | 10,016 | Scorable original temporal evaluation alleles |
+| Region Atlas | 6,645,934 | Regional annotation intervals, not variants |
+| Exact-bridge protein versions | 92,993 | Protein version/sequence mappings represented in the Atlas |
+
+Counts are not additive: an allele can have multiple transcript contexts, and
+a protein position can belong to several intervals. For score availability
+and expanded cohort denominators, see [cohort coverage](models/clinical/cohort_coverage.tsv).
+
+## Model Architecture and Scoring
+
+The frozen clinical models use ridge-regularized logistic regression ($L_2$
+penalty, $\lambda=0.001$) followed by beta calibration. Both models use group B only.
+
+| Mode | Development alleles | Connected groups | Input features | Missing scores |
+|---|---:|---:|---|---|
+| ANY_SCORE (default) | 35,807 | 5,957 | 12 native scores + 12 missingness indicators | At least one score required |
+| ALL12 | 19,523 | 4,148 | 12 native scores | All twelve required |
+
+### Missing-score handling
+
+ANY_SCORE internally replaces a genuinely missing native score with its
+development-set median and adds a binary missingness indicator. The combined
+vector is standardized using frozen development means and scales. ALL12
+standardizes the twelve scores without indicators. Native missing values
+remain `Missing` in reports; imputation is only for inference. All-missing
+contexts or incomplete ALL12 contexts receive HOLD. Retrieval and integrity
+failures are not treated as biological missingness.
+
+### Prediction score
+
+Let $\mathbf{z}$ be the standardized input, $\mathbf{w}$ the fitted coefficients,
+$b_0$ the intercept and $\sigma(t)=1/(1+e^{-t})$.
+
+$$
+q=\sigma(b_0+\mathbf{w}^{\mathsf T}\mathbf{z})
+$$
+
+$$
+s=\sigma(a\log q-b\log(1-q)+c)
+$$
+
+The frozen calibration parameters are $a,b,c$. Numerical clipping to
+$[10^{-8},1-10^{-8}]$ prevents undefined logarithms. Higher scores indicate a
+stronger pathogenic-side model tendency, not individual clinical probability
+or population risk.
+
+| Parameter | ANY_SCORE | ALL12 |
+|---|---:|---:|
+| Ridge penalty | 0.001 | 0.001 |
+| Beta $a$ | 1.184332 | 1.201794 |
+| Beta $b$ | 0.688867 | 0.693915 |
+| Beta $c$ | 0.443609 | 0.480275 |
+| Binary decision threshold | 0.321607 | 0.418098 |
+
+Scores below the binary threshold are assigned to the benign/likely benign
+(B/LB) benchmark group; scores at or above it are assigned to the likely
+pathogenic/pathogenic (LP/P) group. These are not individual clinical classes. No training occurs at query time. Full precision:
+[ANY_SCORE](models/clinical/model_ANY_SCORE.json) and
+[ALL12](models/clinical/model_ALL12.json).
+
+### Research likelihood-ratio evidence
+
+A separate adaptive map uses B out-of-fold scores. Adjacent score intervals
+are pooled for support and ordered likelihood-ratio strength.
+
+$$
+LR(I)=\frac{P(s\in I\mid LP/P)}{P(s\in I\mid B/LB)}
+$$
+
+Evidence strength uses conservative bounds on this interval statistic. The
+following ranges combine adjacent bins with the same evidence label.
+
+| Research evidence | ANY_SCORE | ALL12 |
+|---|---|---|
+| Strong benign | Not attained | [0, 0.002643) |
+| Moderate benign | [0, 0.008752) | [0.002643, 0.010174) |
+| Supporting benign | [0.008752, 0.045363) | [0.010174, 0.047263) |
+| Below supporting threshold | [0.045363, 0.306699) | [0.047263, 0.445893) |
+| Supporting pathogenic | [0.306699, 0.490331) | [0.445893, 0.604715) |
+| Moderate pathogenic | [0.490331, 0.853228) | [0.604715, 0.941130) |
+| Strong pathogenic | [0.853228, 1] | [0.941130, 1] |
+
+Intervals are lower-inclusive and upper-exclusive, except the final interval
+includes 1. Values are rounded; exact boundaries, support and LR estimates
+are in the [adaptive evidence profile](models/clinical/adaptive_evidence_profile.json).
+The highest pooled intervals extend beyond observed B scores (approximately
+0.989798 and 0.989496); such values receive an extrapolation flag. Binary
+predictions and evidence strength answer different questions and may disagree.
+Below-supporting evidence is unresolved, not a benign clinical interpretation.
+These exploratory levels are not validated ACMG/AMP classifications or codes.
 
 ## Predictor and Score Data Sources
 
@@ -39,7 +263,7 @@ The scoring framework combines a curated database of precomputed variant scores 
 
 The reference collection combines clinical variants, population variants and precomputed missense SNVs from ClinVar, gnomAD Exomes and dbNSFP. Genomic alleles are normalized against GRCh38 and deduplicated while retaining their source associations. Missense consequences are verified against Ensembl coding sequences, and protein mappings are checked at the sequence, isoform, residue and substitution levels.
 
-Different validated MANE transcript consequences of the same genomic allele are retained separately. Population allele frequency is retained as supporting evidence and does not, by itself, define a benign clinical label.
+Different validated MANE transcript consequences of the same genomic allele are retained separately. Population allele frequency is retained for research analyses and is not an input to the frozen twelve-score models. Frequency alone does not define a benign clinical label.
 
 ### Clinical, Population and Functional Data Sources
 
@@ -82,10 +306,40 @@ Different validated MANE transcript consequences of the same genomic allele are 
 | AlphaFold Protein Structure Database | Human proteome v4 | Predicted structural features and residue-level confidence | [AlphaFold DB 2024](https://doi.org/10.1093/nar/gkad1011) | [AlphaFold DB](https://alphafold.ebi.ac.uk/) |
 | SIFTS | December 2026 acquisition; release unpinned | Mapping between PDB structures and UniProt protein accessions | [SIFTS 2019](https://doi.org/10.1093/nar/gky1114) | [PDBe SIFTS](https://www.ebi.ac.uk/pdbe/docs/sifts/) |
 
+## Region Atlas Annotations
+
+The [Region Atlas release](https://huggingface.co/datasets/mfacik/MVaPRED_datasets/tree/35a9936456e2b6bb3a4cda69b4f3ffaf7f1336e2/region_atlas/20261217)
+contains 6,645,934 region intervals across 92,993 exact-bridge protein versions.
+Positions and reference amino acids are checked against the full protein
+sequence checksum and version. Overlapping annotations include named domains,
+InterPro/Pfam and member signature identifiers, motifs, functional sites,
+transmembrane and structural regions, and disorder annotations where available.
+Spatial containment is not a biological functional relationship. Provisional
+annotations remain separate from verified native overlaps; absence of an
+overlap is not proof of biological absence.
+
+Detailed annotations are enabled by default in both clinical and legacy
+modes. Only the required protein-hash shards are retrieved and cached.
+The previous Atlas categories and source statuses were reproduced at 161,285
+clinical protein positions with zero mismatches. Regional benchmark results
+attached to scored clinical contexts describe verified exact categories,
+region families, explicitly named features and reportable native domain IDs.
+Incomplete ANY_SCORE contexts receive the ANY_PARTIAL subset metrics; complete
+ANY_SCORE contexts receive the aggregate ANY_SCORE metrics. These are cohort
+statistics, not individual confidence. Native ligand qualifiers are included
+only when the separately prepared clinical supplement is installed and an exact
+native locator matches; that supplement is not bundled in this repository.
+Regional benchmark statistics are not assigned to the legacy model or unscored contexts. Region annotations do not change any model input,
+parameter, score or threshold.
+
+Use `--region-atlas` for a locally extracted Atlas, `--no-regions` to skip
+detailed annotations, or `--offline` after the required score and Atlas files
+are cached. Offline mode fails explicitly if a required file is unavailable;
+`--no-regions` permits score-only offline use with existing score caches.
 
 ## Benchmark and Performance Evaluation
 
-The MVaPRed benchmarking framework evaluates predictive performance, generalizability, calibration, and biological consistency across group-disjoint clinical candidate datasets and distinct protein regions.
+The benchmarking framework evaluates discrimination, calibration and performance across group-disjoint clinical candidate datasets and protein regions.
 
 ### Benchmark Datasets
 
@@ -142,26 +396,57 @@ Original aggregates are in [benchmark metrics](models/clinical/benchmark_metrics
 full results, including the incomplete-score subset, are in the [regional benchmark report](docs/benchmark/README.md).
 These are not per-variant confidence estimates. The default client uses these clinical models. The separately selectable legacy model does not inherit these benchmark results.
 
-### Four-Class Evaluation and Research Evidence
+### Four-Class Evaluation
 
 The B/LB/LP/P four-class experiments did not pass the predefined development
-gate (macro F1: 0.429 for ANY_SCORE, 0.442 for ALL12). They are not promoted
-to clinical classification. The binary Ridge and beta calibration are retained.
-The research likelihood-ratio evidence levels and their intervals are reported
-separately from binary predictions. The adaptive calibration pools adjacent
-B-only score intervals to obtain minimum support and ordered LR strength.
-The upper intervals include scores up to 1.0, with an explicit extrapolation
-flag for scores outside the observed development range. An interval below the
-supporting threshold is unresolved research evidence, not a clinical label.
-See [adaptive evidence results](docs/ADAPTIVE_EVIDENCE.md) and [the preceding
-experiments](docs/FINAL_EXPERIMENTS.md).
+gate (macro F1: 0.429 for ANY_SCORE and 0.442 for ALL12). The separation of
+individual labels does not support four-class deployment. The final clinical
+panel retains binary Ridge prediction and the separate adaptive evidence map.
+See [four-class experiments](docs/FINAL_EXPERIMENTS.md) and
+[adaptive evidence results](docs/ADAPTIVE_EVIDENCE.md).
 
 ### Comparative Benchmark
 
-Individual component predictors are evaluated on score-compatible variant sets.
-External metapredictors serve exclusively as comparative references and are not
-incorporated into the MVaPRed feature panel. No head-to-head superiority claim is
-made against REVEL, ClinPred, MetaRNN, BayesDel, AlphaMissense or CADD here.
+Primary model selection used nested grouped out-of-fold (OOF) predictions on
+B only, with average precision (AP) as the selection criterion.
+
+| Method | B ANY_SCORE AP | B ALL12 AP |
+|---|---:|---:|
+| Ridge logistic regression | 0.7997 | 0.8352 |
+| Gaussian naive Bayes | 0.6357 | 0.7670 |
+| Shrinkage LDA | 0.7710 | 0.8221 |
+
+Ridge was selected in both modes ([ANY_SCORE selection](docs/benchmark/selection_ANY_SCORE.json),
+[ALL12 selection](docs/benchmark/selection_ALL12.json)). Broader model comparisons and four-class
+experiments were secondary research; A/C rankings were not used to promote a
+different model.
+
+On the same 19,523 B complete-score alleles, pooled OOF single-feature
+predictions were evaluated using directions and standardization derived from
+training folds.
+
+| Score / model | AUROC | AUPRC |
+|---|---:|---:|
+| MVaPRed ALL12 (Ridge) | 0.9604 | 0.8352 |
+| ESM1b | 0.9301 | 0.7647 |
+| PROVEAN | 0.9248 | 0.7019 |
+| GPN_Star | 0.9243 | 0.7018 |
+| GEMME | 0.9242 | 0.7146 |
+| MutationAssessor_r4 | 0.9212 | 0.7008 |
+| phyloP447way | 0.8396 | 0.4309 |
+| cactus241way | 0.8175 | 0.3881 |
+| ThermoMPNN | 0.8065 | 0.5818 |
+| phyloP30way | 0.8034 | 0.3765 |
+| RaSP | 0.7617 | 0.5382 |
+| phastCons30way | 0.7500 | 0.3390 |
+| DeMaSk_AASM | 0.6985 | 0.3665 |
+
+These are development OOF comparisons, not independent external validation.
+See [single-feature results](docs/benchmark/single_predictors.tsv),
+[pooled Ridge OOF results](docs/benchmark/ridge_B_oof.tsv) and
+[matched complete-case comparisons](docs/benchmark/matched_complete_comparison.tsv).
+No head-to-head superiority claim is made against REVEL, ClinPred, MetaRNN,
+BayesDel, AlphaMissense or CADD.
 
 ### Region-Specific Performance
 
@@ -204,135 +489,40 @@ Regional aggregates retain their sample and binary class counts. Sparse or unsup
 
 Performance comparisons incorporate confidence intervals, paired evaluations, and appropriate statistical tests. Discrimination and calibration are assessed independently using ROC curves, precision–recall curves, calibration curves, and confusion matrices.
 
-Global and regional results provide complementary perspectives on predictive reliability, identifying both the overall performance of MVaPRed and biological environments in which pathogenicity prediction is particularly effective or limited.
+## Limitations
 
-## Installation
+- The default model covers the verified clinical panel, not every possible
+  human missense SNV. The separately selected legacy engine has a different
+  score release and does not inherit the clinical benchmark metrics.
+- Predictor training-set exposure was screened where identifiable; universal
+  component-predictor independence is not certified. Expanded A/C analyses
+  are retrospective and can overlap earlier evaluation cohorts.
+- Clinical label imbalance and weak separation within B/LB and LP/P prevent
+  reliable four-class predictions. The documented HBB rs334 substitution is a
+  false negative in both frozen clinical modes.
+- Feature availability can differ by clinical class or protein. Complete-case
+  performance does not represent all queries.
+- Regional annotations and cohort metrics are not individual clinical
+  confidence or causal functional evidence. Sparse strata and unverified
+  ligand qualifiers are explicitly distinguished.
 
-Python 3.10 or 3.11 is recommended. The command-line implementation uses NumPy and SciPy as its third-party runtime dependencies.
+## Data Availability and Reproducibility
 
-```bash
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-```
+Pinned clinical score shards and Region Atlas annotations are hosted in the
+[MVaPRed data repository](https://huggingface.co/datasets/mfacik/MVaPRED_datasets).
+This repository provides the query CLI, frozen parameters, source manifests,
+tests and aggregate benchmark results. The historical acquisition, preparation
+and benchmarking workflow is maintained separately; this GitHub checkout
+alone does not recreate the full raw-to-model experiment.
 
-## Usage and Output
+See [models/clinical](models/clinical), [clinical data scope](docs/CLINICAL_DATA.md)
+and [complete benchmark results](docs/benchmark/README.md) for model and data
+fingerprints, coverage and evaluation records. Raw archives, credentials and
+patient query data are not included. Upstream datasets retain their providers'
+terms; public accessibility does not automatically grant redistribution rights.
 
-The MVaPRed [data repository](https://huggingface.co/datasets/mfacik/MVaPRED_datasets) is hosted on Hugging Face. The default clinical panel is publicly accessible at a checksum-pinned commit. Optional authentication is provided through `--prompt-token` or `HF_TOKEN` if access restrictions change.
+## Contributors
 
-### Variant Input
-
-MVaPRed supports individual genomic variants, dbSNP identifiers, and batch queries through VCF files.
-
-```bash
-# Query by dbSNP identifier
-python mvapred.py --assembly GRCh38 --rsid rs334
-
-# Query by genomic coordinates
-python mvapred.py --assembly GRCh38 --variant chr11:5227002:T:A
-
-# Batch variant analysis
-python mvapred.py --assembly GRCh38 --vcf variants.vcf
-
-# Offline analysis using cached data
-python mvapred.py --assembly GRCh38 --offline --rsid rs334
-```
-
-Genomic coordinates follow the GRCh38 assembly and use 1-based positioning. Both standard and compressed VCF files are supported.
-
-### Verified Clinical Panel
-
-The default clinical panel (175,595 recovered clinical context rows,
-178,201 clinical alleles in the coverage inventory) downloads coverage metadata and only the required chromosome shards. A separately downloaded local copy is optional:
-
-```bash
-python mvapred.py --benchmark-info
-python mvapred.py --assembly GRCh38 --offline --clinical-release /path/to/mvapred_clinical_research --region-atlas /path/to/region_atlas --model-mode ANY_SCORE --variant chr11:5227002:T:A
-```
-
-Use `--model-mode ALL12` to require all twelve native scores. An allele outside the
-verified clinical panel receives an explicit HOLD. The clinical mode does not use
-the original remote predictor shards or silently fall back to a different model.
-The full MASTER index is not part of the clinical panel. For original broad-coverage scoring, explicitly pass `--legacy`; that model is not the model evaluated in the new benchmark.
-See [clinical data scope](docs/CLINICAL_DATA.md).
-
-### Region Atlas Annotations
-
-The [Region Atlas release](https://huggingface.co/datasets/mfacik/MVaPRED_datasets/tree/35a9936456e2b6bb3a4cda69b4f3ffaf7f1336e2/region_atlas/20261217)
-contains 6,645,934 region intervals across 92,993 exact-bridge protein versions.
-Positions and reference amino acids are checked against the full protein
-sequence checksum and version. Overlapping annotations include named domains,
-InterPro/Pfam and member signature identifiers, motifs, functional sites,
-transmembrane and structural regions, and disorder annotations where available.
-Spatial containment is not a biological functional relationship. Provisional
-annotations remain separate from verified native overlaps; absence of an
-overlap is not proof of biological absence.
-
-Detailed annotations are enabled by default in both clinical and legacy
-modes. Only the required protein-hash shards are retrieved and cached.
-The previous Atlas categories and source statuses were reproduced at 161,285
-clinical protein positions with zero mismatches. Regional benchmark results
-attached to scored clinical contexts describe verified exact categories,
-region families, explicitly named features and reportable native domain IDs.
-Incomplete ANY_SCORE contexts receive the ANY_PARTIAL subset metrics; complete
-ANY_SCORE contexts receive the aggregate ANY_SCORE metrics. These are cohort
-statistics, not individual confidence. Native ligand qualifiers are included
-only when an exact locator matches the verified clinical supplement; otherwise
-the qualifier availability is reported explicitly. They are not assigned to the separate legacy
-model or unscored contexts. Region annotations do not change any model input,
-parameter, score or threshold.
-
-Use `--region-atlas` for a locally extracted Atlas, `--no-regions` to skip
-detailed annotations, or `--offline` after the required score and Atlas files
-are cached. Offline mode fails explicitly if a required file is unavailable;
-`--no-regions` permits score-only offline use with existing score caches.
-
-### Output Files
-
-Each successful analysis creates a unique directory under `results/` containing the following files:
-
-| File | Description |
-|---|---|
-| `summary.txt` | Human-readable variant analysis report |
-| `results.csv` | Structured, semicolon-separated results with UTF-8 BOM encoding |
-| `results.jsonl` | Machine-readable results containing original numerical values, technical status information, and detailed provenance |
-
-### Reported Information
-
-The reporting framework organizes variant-level results across the following categories:
-
-| Category | Reported information |
-|---|---|
-| Genomic identity | Genome assembly, chromosome, genomic position, reference and alternative alleles, rsID |
-| Gene information | Gene symbol and gene identifiers |
-| Transcript information | Transcript accession, version, MANE status, and exon number |
-| Protein information | Versioned MANE protein identity; verified UniProt cross-references in the clinical panel |
-| Amino acid substitution | Protein position, reference and alternative amino acids |
-| Component scores | Individual scores from the 12 integrated score features |
-| Pathogenicity prediction | Calibrated research score, likelihood-ratio evidence and a separate binary benchmark prediction |
-| Biological annotations | All overlapping verified and provisional Region Atlas annotations, source names, IDs, positions and provenance |
-| Benchmark performance | Applicable regional cohort metrics in variant output; global and regional aggregates using `--benchmark-info` |
-| Provenance | Data source, predictor version, mapping evidence, and score retrieval method |
-
-Results are reported separately for each supported transcript and protein context, preserving isoform-specific differences. Unresolved component scores are reported as `Missing`.
-
-### Additional Options
-
-| Argument | Description |
-|---|---|
-| `--output-dir` | Specifies the output directory |
-| `--format jsonl` | Returns machine-readable results through standard output |
-| `--offline` | Restricts queries to locally cached data |
-| `--prompt-token` | Prompts for optional secure authentication |
-| `--clinical-release` | Reads the verified local clinical panel |
-| `--region-atlas` | Reads the checksum-verified local Region Atlas |
-| `--no-regions` | Skips detailed Atlas annotations without modifying scores |
-| `--model-mode` | Selects ANY_SCORE (default) or ALL12 in clinical mode |
-| `--legacy` | Explicitly select the original model and score release |
-| `--benchmark-info` | Displays the clinical models' global and regional aggregate results |
-
-The console provides a concise analysis summary and the locations of the generated output files.
-
-## Data availability and reproducibility
-The data release specification comprises compact score tables, genomic and protein mappings, Region Atlas annotations, benchmark datasets, model parameters and source manifests. Raw source archives and duplicate intermediate files are excluded from the distributed query database. Redistribution is subject to the original data providers' terms.
-
-Source versions, file checksums, reference identities, filtering criteria, split assignments and model parameters document the processing and evaluation workflow. Data preparation scripts support reproducibility of the distributed tables and benchmark datasets.
+Individual code and documentation contributions are recorded in the
+[project contributor history](https://github.com/mfacik/MVaPRed/graphs/contributors)
+and repository commits.

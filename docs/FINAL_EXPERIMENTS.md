@@ -18,7 +18,9 @@ A B-gate failure is not a passing clinical model. Evidence categories are not AC
 | ALL12 | C_TEMPORAL_CANDIDATE | RIDGE_GATE | MAX_F1 | False | 0.494 | 0.133 | 0.975 | 0.697 | 0.113 | 0.157 | 0.986 |
 | ALL12 | TEST_UNRESTRICTED | RIDGE_GATE | MAX_F1 | False | 0.339 | 0.058 | 0.689 | 0.721 | 0.087 | 0.101 | 0.916 |
 
-## Frozen Ridge exploratory evidence map
+## Historical fixed-bin Ridge exploratory evidence map
+
+This fixed-bin map and its coverage table describe an earlier experiment. The current CLI uses the [adaptive evidence profile](../models/clinical/adaptive_evidence_profile.json) instead; do not use these fixed intervals as current classification cutoffs.
 
 |Mode|Score interval [lower, upper)|LR estimate|Conservative interval|Evidence|
 |---|---|---:|---|---|

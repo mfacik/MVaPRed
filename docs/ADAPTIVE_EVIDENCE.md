@@ -8,10 +8,12 @@ prior evaluation, so these are secondary results rather than newly independent
 certification. See the exact comparison and observed-bin tables under
 `models/clinical/adaptive_*.tsv`.
 
-| Mode | Strong pathogenic pooled interval | Development LR | Conservative interval |
+| Mode | Highest strong-pathogenic pooled interval | Development LR | Conservative interval |
 |---|---|---:|---|
 | ANY_SCORE | [0.921833, 1] | 111.91 | 73.38–181.38 |
 | ALL12 | [0.941130, 1] | 124.76 | 64.67–288.42 |
+
+These are the highest individual pooled bins, not the lower boundary of the entire strong-pathogenic evidence band. The full bands begin at 0.853228 (ANY_SCORE) and 0.941130 (ALL12).
 
 The highest pooled intervals extend beyond the observed B maximum
 (0.989798 for ANY_SCORE; 0.989496 for ALL12). Scores beyond the observed B

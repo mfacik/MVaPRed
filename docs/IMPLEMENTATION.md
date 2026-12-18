@@ -1,4 +1,6 @@
-# Implementation and provenance — v0.1.2-dev
+# Original broad-coverage model: implementation and provenance
+
+This document records the original broad-coverage engine exposed through `--legacy`. Historical verification statements here do not describe the default clinical panel. See the [current README](../README.md) and [clinical data scope](CLINICAL_DATA.md).
 
 ## Frozen inputs
 

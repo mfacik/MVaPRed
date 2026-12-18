@@ -62,7 +62,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | TURN | 141 | 0.7292 | 0.9462 | 0.7100 | 0.9516 | 0.9117 | REPORTABLE |
 | ZINC_FINGER | 288 | 0.9811 | 0.9615 | 0.9341 | 0.9863 | 0.9635 | REPORTABLE |
 
-![Exact region metrics](figures/ANY_SCORE_A_STRICT_CANDIDATE_exact.svg)
+![Exact region metrics](figures/exact/FSM_A_STRICT_CANDIDATE.svg)
 
 ### Region category
 
@@ -77,7 +77,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 | PROTEIN_FAMILIES | 12,860 | 0.8252 | 0.9660 | 0.7807 | 0.9761 | 0.8764 | REPORTABLE |
 | STRUCTURAL | 2,692 | 0.8396 | 0.9459 | 0.7966 | 0.9678 | 0.9209 | REPORTABLE |
 
-![Region category metrics](figures/ANY_SCORE_A_STRICT_CANDIDATE_family.svg)
+![Region category metrics](figures/category/FSM_A_STRICT_CANDIDATE.svg)
 
 ### Named binding site or domain
 

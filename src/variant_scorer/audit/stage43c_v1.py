@@ -1,5 +1,5 @@
 """Read-only end-to-end score replay, no fitting or labelled evaluation."""
-import ast, collections, json, math, os, re,  subprocess, sys, time, traceback
+import collections, json, math, os, re, subprocess, sys, time, traceback
 from pathlib import Path
 from .. import mvapred_cli_v1 as cli
 from ..hpc import resource_guard as g

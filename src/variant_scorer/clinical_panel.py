@@ -108,8 +108,11 @@ class ClinicalPanel:
 
     def file(self, name):
         entry = self.files[name]
+        # ClinicalRemote.file() already checks size and SHA-256, so the file is not hashed twice.
+        remote_checked = False
         if self.remote is not None and name not in self.verified:
             self.remote.file(name, entry)
+            remote_checked = True
         path = self.root / name
         require(path.resolve().is_relative_to(self.root) and path.is_file()
                 and not any(p.is_symlink() for p in (path, *path.parents)
@@ -117,7 +120,7 @@ class ClinicalPanel:
         stat = path.stat()
         fingerprint = (stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_ino)
         if name not in self.verified:
-            require(stat.st_size == entry['bytes'] and digest(path) == entry['sha256'],
+            require(stat.st_size == entry['bytes'] and (remote_checked or digest(path) == entry['sha256']),
                     'Clinical file checksum mismatch: ' + name)
             self.verified[name] = fingerprint
         require(fingerprint == self.verified[name], 'Clinical file changed: ' + name)

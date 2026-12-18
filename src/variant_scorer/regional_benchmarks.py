@@ -1,6 +1,5 @@
 """Match verified tags to the frozen regional evaluation, not clinical risk."""
 import csv
-import gzip
 import hashlib
 import io
 import json
@@ -15,7 +14,6 @@ from .model_names import model_name
 ASSETS = Path(__file__).resolve().parents[2] / 'models' / 'clinical'
 METRICS_SHA = '9c3a057f529d0d519a5fb7d60425eebf19bd010cd1e19d11befa66c5056f9316'
 NATIVE_SHA = '3781800f90a1d821906e85dad5c62060ab6feea46bc76d56e4cbf3c9531bcee6'
-LIGAND_SHA = '0d5c81c5f7a3ed8215ae66071387a7af8e4750a9090845532731277568d51f51'
 
 
 def checked(name, expected):
@@ -37,28 +35,13 @@ def extended_metrics():
     return data
 
 
-@lru_cache(maxsize=1)
-def ligand_index():
-    # The supplement contains native FT qualifiers for clinical benchmark sites.
-    # A missing supplement or unmatched locator is not a negative binding result.
-    if not (ASSETS / 'ligand_provenance.tsv.gz').exists():
-        return None
-    raw = gzip.decompress(checked('ligand_provenance.tsv.gz', LIGAND_SHA))
-
-    # Index deduplicated ligand qualifiers by locator, accession, sequence hash, and span
-    index = defaultdict(list)
-    for row in csv.DictReader(io.StringIO(raw.decode('utf-8')), delimiter='\t'):
-        key = (row['native_locator'], row['accession'], row['sequence_sha256'],
-               int(row['start1']), int(row['end1']))
-        item = dict(tag=row['tag'], ligands=json.loads(row['ligands_json']),
-                    ligand_ids=json.loads(row['ligand_ids_json']))
-        if item not in index[key]:
-            index[key].append(item)
-    return index
-
-
 def region_keys(result, supplements=None):
-    """Return each distinct benchmark group once, with no provisional matches."""
+    """Return each distinct benchmark group once, with no provisional matches.
+
+    supplements maps (locator, accession, sequence_sha256, start1, end1) to ligand
+    qualifiers. The ligand supplement file is not part of this release, so the client
+    passes None and binding sites are reported as QUALIFIER_SUPPLEMENT_NOT_AVAILABLE.
+    """
     keys = set()
     # Add exact category keys and broader family keys for verified regions
     categories = set(result['verified_categories'])

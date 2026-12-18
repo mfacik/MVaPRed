@@ -1,10 +1,14 @@
 # MVaPRed
 
+![MVaPRed Workflow](docs/benchmark/figures/MVaPRed_Workflow.jpeg)
+
 **Missense Variant Pathogenicity Predictor**
 
 MVaPRed is a command-line metapredictor designed to assess the pathogenic potential of human missense single-nucleotide variants (SNVs). It combines 12 complementary scores representing protein sequence constraints, evolutionary conservation, genomic sequence context, and mutation-induced changes in protein stability.
 
 The scoring framework combines a curated database of precomputed variant scores with transcript-specific protein mapping. The prediction models use ridge-regularized logistic regression and beta calibration. The verified clinical panel includes Region Atlas annotations and supports the evaluation of predictive performance across distinct protein regions.
+
+
 
 ## Scope
 

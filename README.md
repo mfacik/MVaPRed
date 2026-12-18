@@ -490,7 +490,7 @@ The following strata use the expanded A / Flexible-Score Model cohort. Strata ma
 ![Exact protein regions](docs/benchmark/figures/ANY_SCORE_A_EXPANDED_B_GROUP_DISJOINT_exact.svg)
 
 | Named functional region | Variants | Sensitivity | Specificity | MCC | AUROC | Support |
-|---|---:|---:|---:|---:|---:|---:|---|
+|---|---:|---:|---:|---:|---:|---|
 | DNA_BINDING_REGION | 136 | 0.9634 | 0.7963 | 0.7857 | 0.9514 | Reportable |
 | DNA_BINDING_SITE | 0 | — | — | — | — | No Annotated Variants |
 | RNA_BINDING_REGION | 11 | — | — | — | — | Low Support |

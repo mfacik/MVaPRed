@@ -516,8 +516,7 @@ Performance comparisons incorporate confidence intervals, paired evaluations, an
   component-predictor independence is not certified. Expanded A/C analyses
   are retrospective and can overlap earlier evaluation cohorts.
 - Clinical label imbalance and weak separation within B/LB and LP/P prevent
-  reliable four-class predictions. The documented HBB rs334 substitution is a
-  false negative in both frozen clinical modes.
+  reliable four-class predictions.
 - Feature availability can differ by clinical class or protein. Complete-case
   performance does not represent all queries.
 - Regional annotations and cohort metrics are not individual clinical

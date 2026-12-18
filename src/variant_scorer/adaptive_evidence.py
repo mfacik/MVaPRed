@@ -5,7 +5,7 @@ import math
 from .evidence import _verified, fingerprint
 
 # Expected SHA-256 hash for the profile JSON file
-PROFILE_SHA = 'ee22384f850565b28e3f4704d8a615f0cd45f824baa6c2eb9f14723c1602f03a'
+PROFILE_SHA = 'ba486b0624ecb2fbe9ec21b01ffc6ef4059101b784a54db5aa54956707502cd4'
 
 
 class AdaptiveEvidence:

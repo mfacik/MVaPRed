@@ -27,9 +27,9 @@ Runtime third-party imports: NumPy and SciPy. The previously pinned TRUBA enviro
 
 ## Verification status
 
-Earlier TRUBA jobs verified the original frozen model, the local CLI, base hybrid data access and the portable extension. The recorded extension push verified remote manifest and LFS metadata, not a full binary re-download. The new standalone transport has been tested with synthetic network fixtures, not with live private credentials. Before distributing to authorized classmates, run the live smoke test (`rs334`, then the same query offline) and verify that each missense result's component scores and final model score agree across online/offline runs. This is software parity, not independent clinical validation.
+Earlier TRUBA jobs verified the original frozen model, the local CLI, base hybrid data access and the portable extension. The recorded extension push verified remote manifest and LFS metadata, not a full binary re-download. The standalone transport is covered by synthetic network fixtures and has also been exercised against the live dataset: the pinned revisions above resolve anonymously, and the `rs334` smoke test (one online run, then the same query with `--offline`) reproduces identical component scores and model scores. This is software parity, not independent clinical validation.
 
-Use research scores only for educational and research purposes; no diagnosis, treatment or clinical decision should rely on them. Independent evaluation remains incomplete. Restricted upstream scores remain in the private data repository, not in the source package.
+Use research scores only for educational and research purposes; no diagnosis, treatment or clinical decision should rely on them. Independent evaluation remains incomplete. Upstream score derivatives are distributed through the checksum-pinned Hugging Face dataset rather than this source package, and remain subject to their original licensing conditions.
 
 ## Native Windows compatibility update
 

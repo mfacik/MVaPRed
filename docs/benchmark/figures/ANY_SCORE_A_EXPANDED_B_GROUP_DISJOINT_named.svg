@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="975" height="210" viewBox="0 0 975 210">
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial,sans-serif" font-size="12" fill="#213447">
+<text x="16" y="24" font-size="17" font-weight="bold">Named binding site or domain — ANY_SCORE / A_EXPANDED_B_GROUP_DISJOINT</text>
+<rect x="16" y="39" width="12" height="9" fill="#167D9C"/><text x="34" y="48">Sensitivity</text>
+<rect x="126" y="39" width="12" height="9" fill="#D58A39"/><text x="144" y="48">Specificity</text>
+<text x="796" y="48">N / AUROC</text>
+<text x="16" y="80">KINASE_DOMAIN</text>
+<rect x="315" y="68" width="314.7" height="8" fill="#167D9C"/>
+<rect x="315" y="78" width="376.1" height="8" fill="#D58A39"/>
+<text x="718" y="80">0.807/0.964</text>
+<text x="823" y="80">677 / 0.978</text>
+<text x="16" y="106">ZINC_FINGER</text>
+<rect x="315" y="94" width="383.2" height="8" fill="#167D9C"/>
+<rect x="315" y="104" width="372.5" height="8" fill="#D58A39"/>
+<text x="718" y="106">0.982/0.955</text>
+<text x="823" y="106">315 / 0.988</text>
+<text x="16" y="132">WD40_DOMAIN</text>
+<rect x="315" y="120" width="351.0" height="8" fill="#167D9C"/>
+<rect x="315" y="130" width="346.3" height="8" fill="#D58A39"/>
+<text x="718" y="132">0.900/0.888</text>
+<text x="823" y="132">167 / 0.973</text>
+<text x="16" y="158">DNA_BINDING_REGION</text>
+<rect x="315" y="146" width="375.7" height="8" fill="#167D9C"/>
+<rect x="315" y="156" width="310.6" height="8" fill="#D58A39"/>
+<text x="718" y="158">0.963/0.796</text>
+<text x="823" y="158">136 / 0.951</text>
+<text x="16" y="184">ATP_BINDING_REGION</text>
+<rect x="315" y="172" width="348.2" height="8" fill="#167D9C"/>
+<rect x="315" y="182" width="334.3" height="8" fill="#D58A39"/>
+<text x="718" y="184">0.893/0.857</text>
+<text x="823" y="184">49 / 0.963</text>
+</g></svg>

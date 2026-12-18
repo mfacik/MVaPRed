@@ -8,9 +8,9 @@ from .evidence import Evidence
 
 
 class ScoreContext:
-    def __init__(self, model, profile_path):
+    def __init__(self, model, profile_path, evidence_factory=Evidence):
         self.model = model
-        self.evidence = Evidence(model, profile_path)
+        self.evidence = evidence_factory(model, profile_path)
         self.features = model['features']
 
     def score(self, native):

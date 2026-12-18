@@ -11,8 +11,8 @@ The scoring framework combines a curated database of precomputed variant scores 
 - Human missense SNVs on GRCh38, chromosomes 1–22, X and Y, using 1-based genomic coordinates.
 - Genomic variant, dbSNP rsID, VCF and compressed VCF input.
 - Transcript-specific consequences in validated MANE Select and MANE Plus Clinical contexts (MANE v1.5).
-- Twelve component scores, binary benign-like/pathogenic-like predictions, and separate research likelihood-ratio evidence levels in the clinical panel.
-- Checksum-verified local clinical score panel and a separately pinned remote score client with a local cache. Scores from the two releases are not mixed.
+- Twelve component scores, binary B/LB versus LP/P research predictions, and separate research likelihood-ratio evidence levels in the clinical panel.
+- Checksum-verified clinical score shards from a pinned Hugging Face commit, with a local cache. The original broad-coverage model is separately available through the explicit legacy option; scores from the releases are not mixed.
 - Available verified Region Atlas groups, including protein domains, functional sites, motifs and disorder, in the clinical panel.
 - Separate results for distinct transcript and protein contexts, with source provenance and explicit missing values.
 
@@ -108,7 +108,7 @@ The model development framework includes:
 - Learning curve analysis to determine the optimal training dataset size.
 - Comparative evaluation of statistical and machine learning models.
 - Hyperparameter optimization and probability calibration.
-- Classification threshold optimization for benign (B), likely benign (LB), likely pathogenic (LP), and pathogenic (P) predictions.
+- Evaluation of four clinical label boundaries and separate likelihood-ratio evidence calibration.
 - Analysis of misclassified variants and predictor disagreement.
 
 Model selection, parameter optimization, and classification threshold determination are restricted to the development dataset.
@@ -126,18 +126,35 @@ scores; ALL12 requires all twelve.
 | A | ALL12 | 9,704 | 0.8131 | 0.9791 | 0.9569 | 0.8100 | 0.8344 | 0.9845 | 0.9006 |
 | C | ALL12 | 5,721 | 0.7738 | 0.9873 | 0.9622 | 0.8094 | 0.8280 | 0.9857 | 0.8898 |
 
-The exact aggregate values are in [benchmark metrics](models/clinical/benchmark_metrics.json).
-These are not per-variant confidence estimates. The default remotely backed client
-retains its original pinned model and does not inherit these newer benchmark results.
+The expanded retrospective evaluation excludes all original B development groups, without retraining or changing the thresholds:
+
+| Cohort | Mode | Variants | Sensitivity | Specificity | MCC | AUROC | AUPRC |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Expanded A | ANY_SCORE | 22,362 | 0.7846 | 0.9720 | 0.7688 | 0.9724 | 0.8669 |
+| Expanded C | ANY_SCORE | 17,819 | 0.7906 | 0.9852 | 0.8066 | 0.9837 | 0.8916 |
+| Expanded A | ALL12 | 10,830 | 0.8083 | 0.9779 | 0.8078 | 0.9830 | 0.9019 |
+| Expanded C | ALL12 | 9,679 | 0.7998 | 0.9898 | 0.8337 | 0.9897 | 0.9148 |
+
+![Expanded temporal ROC curves](docs/benchmark/figures/C_EXPANDED_B_GROUP_DISJOINT_ROC.svg)
+
+The expanded datasets are secondary evaluations, not newly certified independent test sets.
+Original aggregates are in [benchmark metrics](models/clinical/benchmark_metrics.json);
+full results, including the incomplete-score subset, are in the [regional benchmark report](docs/benchmark/README.md).
+These are not per-variant confidence estimates. The default client uses these clinical models. The separately selectable legacy model does not inherit these benchmark results.
 
 ### Four-Class Evaluation and Research Evidence
 
 The B/LB/LP/P four-class experiments did not pass the predefined development
 gate (macro F1: 0.429 for ANY_SCORE, 0.442 for ALL12). They are not promoted
 to clinical classification. The binary Ridge and beta calibration are retained.
-The supplemental likelihood-ratio evidence levels and their intervals are
-reported separately. A score of 0.99 or higher does not imply stronger evidence:
-the highest bin had insufficient support. See [the final experiments](docs/FINAL_EXPERIMENTS.md).
+The research likelihood-ratio evidence levels and their intervals are reported
+separately from binary predictions. The adaptive calibration pools adjacent
+B-only score intervals to obtain minimum support and ordered LR strength.
+The upper intervals include scores up to 1.0, with an explicit extrapolation
+flag for scores outside the observed development range. An interval below the
+supporting threshold is unresolved research evidence, not a clinical label.
+See [adaptive evidence results](docs/ADAPTIVE_EVIDENCE.md) and [the preceding
+experiments](docs/FINAL_EXPERIMENTS.md).
 
 ### Comparative Benchmark
 
@@ -150,20 +167,34 @@ made against REVEL, ClinPred, MetaRNN, BayesDel, AlphaMissense or CADD here.
 
 Region Atlas supports systematic evaluation of predictive performance across functional, evolutionary, and structural protein environments. Regional analyses use the same prediction model and classification thresholds as global evaluation.
 
-The following are selected A / ANY_SCORE strata from the frozen-model benchmark. Strata may overlap.
+The following strata use the expanded A / ANY_SCORE cohort. Strata may overlap.
 
-| Exact region | Variants | Sensitivity | Specificity | MCC | AUROC |
-|---|---:|---:|---:|---:|---:|
-| COILED_COIL | 370 | 0.8000 | 0.9971 | 0.8668 | 0.9690 |
-| DISORDER | 3,294 | 0.6304 | 0.9922 | 0.6546 | 0.9552 |
-| DOMAIN | 6,987 | 0.8538 | 0.9494 | 0.7813 | 0.9731 |
-| FAMILY | 11,255 | 0.8217 | 0.9672 | 0.7808 | 0.9762 |
-| HELIX | 1,429 | 0.8277 | 0.9401 | 0.7803 | 0.9640 |
-| TRANSMEMBRANE | 670 | 0.8356 | 0.9790 | 0.8431 | 0.9874 |
+| Exact region | Variants | Sensitivity | Specificity | MCC | AUROC | Support |
+|---|---:|---:|---:|---:|---:|---|
+| COILED_COIL | 431 | 0.8205 | 0.9923 | 0.8537 | 0.9727 | Reportable |
+| DISORDER | 3,796 | 0.7568 | 0.9922 | 0.7841 | 0.9645 | Reportable |
+| DOMAIN | 7,724 | 0.8465 | 0.9503 | 0.7828 | 0.9729 | Reportable |
+| FAMILY | 12,571 | 0.8179 | 0.9672 | 0.7810 | 0.9751 | Reportable |
+| HELIX | 1,620 | 0.8246 | 0.9376 | 0.7746 | 0.9626 | Reportable |
+| TRANSMEMBRANE | 732 | 0.8428 | 0.9773 | 0.8441 | 0.9867 | Reportable |
 
-All reportable A/C regional aggregates (both score modes) are available in [regional metrics](models/clinical/regional_metrics.json).
+![Exact protein regions](docs/benchmark/figures/ANY_SCORE_A_EXPANDED_B_GROUP_DISJOINT_exact.svg)
 
-Named protein domains and families are treated as separate strata where verified annotation and sample support permit.
+| Named functional region | Variants | Sensitivity | Specificity | MCC | AUROC | Support |
+|---|---:|---:|---:|---:|---:|---:|---|
+| DNA_BINDING_REGION | 136 | 0.9634 | 0.7963 | 0.7857 | 0.9514 | Reportable |
+| DNA_BINDING_SITE | 0 | — | — | — | — | No Annotated Variants |
+| RNA_BINDING_REGION | 11 | — | — | — | — | Low Support |
+| RNA_BINDING_SITE | 0 | — | — | — | — | No Annotated Variants |
+| ATP_BINDING_SITE | 29 | — | — | — | — | Low Support |
+| WATER_BINDING_SITE | 0 | — | — | — | — | No Annotated Variants |
+| ZINC_FINGER | 315 | 0.9825 | 0.9552 | 0.9264 | 0.9876 | Reportable |
+| KINASE_DOMAIN | 677 | 0.8068 | 0.9643 | 0.7568 | 0.9781 | Reportable |
+| PHOSPHORYLATION | 60 | — | — | — | — | Low Support |
+
+![Named binding regions and domains](docs/benchmark/figures/ANY_SCORE_A_EXPANDED_B_GROUP_DISJOINT_named.svg)
+
+Reportable strata require at least 20 variants from each binary class. Empty strata mean no verified samples in this cohort, not biological absence. The [full benchmark tables and plots](docs/benchmark/README.md) include the original and expanded A/C cohorts, all three score-availability strata, region families, exact regions and named binding sites. [Native InterPro and Pfam metrics](models/clinical/native_domain_metrics.tsv) are listed for reportable groups.
 
 Variants may belong to multiple biological regions. Regional membership does not alter the component scores, model parameters, or classification thresholds.
 
@@ -186,7 +217,7 @@ python -m unittest discover -s tests -v
 
 ## Usage and Output
 
-The MVaPRed [data repository](https://huggingface.co/datasets/mfacik/MVaPRED_datasets) is hosted on Hugging Face and requires an authorized read token. Authentication is provided through the `--prompt-token` argument or the `HF_TOKEN` environment variable.
+The MVaPRed [data repository](https://huggingface.co/datasets/mfacik/MVaPRED_datasets) is hosted on Hugging Face. The default clinical panel is publicly accessible at a checksum-pinned commit. Optional authentication is provided through `--prompt-token` or `HF_TOKEN` if access restrictions change.
 
 ### Variant Input
 
@@ -194,13 +225,13 @@ MVaPRed supports individual genomic variants, dbSNP identifiers, and batch queri
 
 ```bash
 # Query by dbSNP identifier
-python mvapred.py --assembly GRCh38 --prompt-token --rsid rs334
+python mvapred.py --assembly GRCh38 --rsid rs334
 
 # Query by genomic coordinates
-python mvapred.py --assembly GRCh38 --prompt-token --variant chr11:5227002:T:A
+python mvapred.py --assembly GRCh38 --variant chr11:5227002:T:A
 
 # Batch variant analysis
-python mvapred.py --assembly GRCh38 --prompt-token --vcf variants.vcf
+python mvapred.py --assembly GRCh38 --vcf variants.vcf
 
 # Offline analysis using cached data
 python mvapred.py --assembly GRCh38 --offline --rsid rs334
@@ -210,19 +241,50 @@ Genomic coordinates follow the GRCh38 assembly and use 1-based positioning. Both
 
 ### Verified Clinical Panel
 
-Use the separately staged clinical data directory (175,595 recovered clinical context rows,
-178,201 clinical alleles in the coverage inventory):
+The default clinical panel (175,595 recovered clinical context rows,
+178,201 clinical alleles in the coverage inventory) downloads coverage metadata and only the required chromosome shards. A separately downloaded local copy is optional:
 
 ```bash
 python mvapred.py --benchmark-info
-python mvapred.py --assembly GRCh38 --offline --clinical-release /path/to/mvapred_clinical_research --model-mode ANY_SCORE --variant chr11:5227002:T:A
+python mvapred.py --assembly GRCh38 --offline --clinical-release /path/to/mvapred_clinical_research --region-atlas /path/to/region_atlas --model-mode ANY_SCORE --variant chr11:5227002:T:A
 ```
 
 Use `--model-mode ALL12` to require all twelve native scores. An allele outside the
 verified clinical panel receives an explicit HOLD. The clinical mode does not use
 the original remote predictor shards or silently fall back to a different model.
-The full MASTER index is not part of the clinical panel.
+The full MASTER index is not part of the clinical panel. For original broad-coverage scoring, explicitly pass `--legacy`; that model is not the model evaluated in the new benchmark.
 See [clinical data scope](docs/CLINICAL_DATA.md).
+
+### Region Atlas Annotations
+
+The [Region Atlas release](https://huggingface.co/datasets/mfacik/MVaPRED_datasets/tree/35a9936456e2b6bb3a4cda69b4f3ffaf7f1336e2/region_atlas/20261217)
+contains 6,645,934 region intervals across 92,993 exact-bridge protein versions.
+Positions and reference amino acids are checked against the full protein
+sequence checksum and version. Overlapping annotations include named domains,
+InterPro/Pfam and member signature identifiers, motifs, functional sites,
+transmembrane and structural regions, and disorder annotations where available.
+Spatial containment is not a biological functional relationship. Provisional
+annotations remain separate from verified native overlaps; absence of an
+overlap is not proof of biological absence.
+
+Detailed annotations are enabled by default in both clinical and legacy
+modes. Only the required protein-hash shards are retrieved and cached.
+The previous Atlas categories and source statuses were reproduced at 161,285
+clinical protein positions with zero mismatches. Regional benchmark results
+attached to scored clinical contexts describe verified exact categories,
+region families, explicitly named features and reportable native domain IDs.
+Incomplete ANY_SCORE contexts receive the ANY_PARTIAL subset metrics; complete
+ANY_SCORE contexts receive the aggregate ANY_SCORE metrics. These are cohort
+statistics, not individual confidence. Native ligand qualifiers are included
+only when an exact locator matches the verified clinical supplement; otherwise
+the qualifier availability is reported explicitly. They are not assigned to the separate legacy
+model or unscored contexts. Region annotations do not change any model input,
+parameter, score or threshold.
+
+Use `--region-atlas` for a locally extracted Atlas, `--no-regions` to skip
+detailed annotations, or `--offline` after the required score and Atlas files
+are cached. Offline mode fails explicitly if a required file is unavailable;
+`--no-regions` permits score-only offline use with existing score caches.
 
 ### Output Files
 
@@ -246,9 +308,9 @@ The reporting framework organizes variant-level results across the following cat
 | Protein information | Versioned MANE protein identity; verified UniProt cross-references in the clinical panel |
 | Amino acid substitution | Protein position, reference and alternative amino acids |
 | Component scores | Individual scores from the 12 integrated score features |
-| Pathogenicity prediction | Calibrated model score and binary prediction; clinical mode also reports research LR evidence |
-| Biological annotations | Available exact Region Atlas groups in clinical mode |
-| Benchmark performance | Separate aggregate global and regional metrics using `--benchmark-info` |
+| Pathogenicity prediction | Calibrated research score, likelihood-ratio evidence and a separate binary benchmark prediction |
+| Biological annotations | All overlapping verified and provisional Region Atlas annotations, source names, IDs, positions and provenance |
+| Benchmark performance | Applicable regional cohort metrics in variant output; global and regional aggregates using `--benchmark-info` |
 | Provenance | Data source, predictor version, mapping evidence, and score retrieval method |
 
 Results are reported separately for each supported transcript and protein context, preserving isoform-specific differences. Unresolved component scores are reported as `Missing`.
@@ -260,9 +322,12 @@ Results are reported separately for each supported transcript and protein contex
 | `--output-dir` | Specifies the output directory |
 | `--format jsonl` | Returns machine-readable results through standard output |
 | `--offline` | Restricts queries to locally cached data |
-| `--prompt-token` | Prompts for secure authentication for the original remote client |
+| `--prompt-token` | Prompts for optional secure authentication |
 | `--clinical-release` | Reads the verified local clinical panel |
-| `--model-mode` | Selects ANY_SCORE or ALL12 in clinical mode |
+| `--region-atlas` | Reads the checksum-verified local Region Atlas |
+| `--no-regions` | Skips detailed Atlas annotations without modifying scores |
+| `--model-mode` | Selects ANY_SCORE (default) or ALL12 in clinical mode |
+| `--legacy` | Explicitly select the original model and score release |
 | `--benchmark-info` | Displays the clinical models' global and regional aggregate results |
 
 The console provides a concise analysis summary and the locations of the generated output files.

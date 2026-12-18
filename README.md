@@ -503,6 +503,35 @@ Variants may belong to multiple biological regions. Regional membership does not
 
 Regional aggregates retain their sample and binary class counts. Sparse or unsupported strata are not interpreted as reliable performance measurements.
 
+## Additional Findings
+
+### Retrospective VUS Reclassification Benchmark
+
+An additional retrospective benchmark was conducted using 67 historical ClinVar snapshots to evaluate MVaPRed on missense variants previously classified as variants of uncertain significance (VUS) and subsequently reclassified as benign, likely benign, likely pathogenic, or pathogenic.
+
+A total of 15,509 reclassified variants were identified, of which 7,441 belonged to connected groups disjoint from the B development dataset. Both frozen models were evaluated without retraining, recalibration, or threshold optimization.
+
+| Metric | Flexible-Score Model | Complete-Score Model |
+|---|---:|---:|
+| Scored variants | 7,212 | 3,224 |
+| Coverage | **96.92%** | 43.33% |
+| Accuracy | **86.99%** | 85.48% |
+| Sensitivity | 79.28% | **80.12%** |
+| Specificity | **92.23%** | 91.32% |
+| AUROC | **0.9382** | 0.9355 |
+| AUPRC | 0.9048 | **0.9282** |
+| MCC | **0.7281** | 0.7162 |
+
+On the matched subset of 3,224 variants scored by both models, FSM and CSM achieved AUROC values of 0.93544 and 0.93551, respectively. These findings demonstrate comparable discrimination on the same variant subset while highlighting the substantially broader coverage of FSM.
+
+![VUS reclassification ROC curves](docs/benchmark/vus_reclassification/figures/B_GROUP_DISJOINT_MATCHED_ROC.svg)
+
+![VUS reclassification precision-recall curves](docs/benchmark/vus_reclassification/figures/B_GROUP_DISJOINT_MATCHED_PR.svg)
+
+This analysis provides supplementary retrospective evidence of model performance on historically uncertain variants. It does not establish prospective clinical validity or complete independence from individual component predictor training datasets.
+
+**Resources:** [Detailed benchmark results](docs/benchmark/vus_reclassification/README.md) · [Datasets and reproducibility materials](https://huggingface.co/datasets/mfacik/MVaPRED_datasets/tree/main/MVaPRed%20-%20Reproducibility)
+
 ### Statistical Evaluation
 
 Performance comparisons incorporate confidence intervals, paired evaluations, and appropriate statistical tests. Discrimination and calibration are assessed independently using ROC curves, precision–recall curves, calibration curves, and confusion matrices.

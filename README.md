@@ -32,7 +32,25 @@ python -m unittest discover -s tests -v
 
 ## Usage and Output
 
-The MVaPRed [data repository](https://huggingface.co/datasets/mfacik/MVaPRED_datasets) is hosted on Hugging Face. The default clinical panel is publicly accessible at a checksum-pinned commit. Optional authentication is provided through `--prompt-token` or `HF_TOKEN` if access restrictions change.
+The MVaPRed [data repository](https://huggingface.co/datasets/mfacik/MVaPRED_datasets) is hosted on Hugging Face. The default clinical panel is publicly accessible at a checksum-pinned commit. No Hugging Face account or access token is required under normal conditions.
+
+MVaPRed automatically downloads the data files required for the requested variants, verifies their integrity using SHA-256 checksums, and stores them in a local cache for subsequent queries.
+
+Optional authentication is provided through `--prompt-token` or `HF_TOKEN` if access restrictions change or authentication-related errors occur.
+
+### Optional Hugging Face Authentication
+
+If authentication is required:
+
+1. Create an account or sign in at [Hugging Face](https://huggingface.co/).
+2. Navigate to [Access Tokens](https://huggingface.co/settings/tokens).
+3. Select **Create new token**.
+4. Create a token with **Read** permissions.
+5. Run MVaPRed with the `--prompt-token` option and enter your token when prompted. Alternatively, set the `HF_TOKEN` environment variable before running the tool.
+
+Write permissions are not required. Never share your personal access token or include it in source code or public repositories.
+
+Authentication may resolve access-related errors but does not resolve network connectivity issues, missing data files, or checksum verification failures.
 
 ### Variant Input
 

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .clinical_model import ScoreContext
 from .score_scale import display_fields
+from .model_names import MODEL_NAMES, model_id, model_name, evidence_name
 from .adaptive_evidence import AdaptiveEvidence, PROFILE_SHA
 from .evidence import load_benchmark_metrics
 
@@ -79,13 +80,15 @@ def benchmark_info():
     from .regional_benchmarks import extended_metrics, native_metrics
     metrics['expanded_regional_metrics'] = extended_metrics()
     metrics['native_domain_metrics'] = native_metrics()
+    # Archived benchmark IDs still identify the exact frozen artifacts.
+    metrics['model_names'] = dict(MODEL_NAMES)
     return metrics
 
 class ClinicalPanel:
     """Read only the validated panel, from local or pinned remote cache."""
 
     def __init__(self, root, mode='ANY_SCORE', remote=None):
-        require(mode in MODES, 'Unknown clinical model mode')
+        mode = model_id(mode)
         self.root = Path(root).resolve()
         self.mode = mode
         self.model = read_pinned(ASSETS / f'model_{mode}.json', MODEL_SHA[mode])
@@ -127,10 +130,12 @@ class ClinicalPanel:
         require(int(row['all12_native_accepted']) == int(not missing), 'Score mask mismatch')
         result = self.engine.score(native)
         model = dict(result, score=result['model_score'], threshold=self.engine.evidence.threshold,
-                     mode=self.mode, available_features=12-len(missing), missing_features=missing,
+                     mode=self.mode, model_name=model_name(self.mode),
+                     available_features=12-len(missing), missing_features=missing,
                      classification=result['binary_prediction'],
                      warning='Research evidence only; not a clinical classification or population risk.')
         model.update(display_fields(model))
+        model['evidence_name'] = evidence_name(model.get('evidence'))
         man = crossrefs(row['mane_crossrefs_json'], 3)
         uni = crossrefs(row['uniprot_crossrefs_json'], 4)
         require(man, 'Missing validated MANE cross-reference')
@@ -199,6 +204,7 @@ class ClinicalPanel:
             self.file(name)
         provenance = dict(dataset='verified_clinical_panel', source_job=self.source_job,
                           model_sha256=MODEL_SHA[self.mode], model_mode=self.mode,
+                          model_name=model_name(self.mode),
                           verified_files=sorted(self.verified), adaptive_profile_sha256=PROFILE_SHA)
         if self.remote is not None:
             provenance.update(self.remote.provenance())

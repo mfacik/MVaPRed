@@ -7,6 +7,7 @@ import shutil
 import tempfile
 
 from .score_scale import display_fields
+from .model_names import model_name, evidence_name
 from .report_regions import compact_regions, compact_metrics, region_text, metric_name, metrics_text
 
 IDENTITY = ('gene', 'gene_id', 'hgnc', 'role', 'refseq_transcript', 'refseq_protein',
@@ -46,10 +47,11 @@ def flat_rows(record, features):
                    missing_features=';'.join(m['missing_features']) if 'missing_features' in m else None,
                    warning=m.get('warning'))
         # Clinical evidence is separate from the binary label and from known clinical truth.
-        row['model_mode'] = m.get('mode')
+        row['model_mode'] = model_name(m.get('mode'))
         row.update(display_fields(m))
         for k in ('evidence', 'evidence_lr', 'evidence_support_count', 'evidence_support_groups', 'evidence_extrapolation', 'evidence_interpretation'):
             row[k] = m.get(k)
+        row['evidence'] = evidence_name(m.get('evidence'))
         for k in ('evidence_lr_ci95', 'evidence_interval'):
             row[k] = json.dumps(m[k]) if m.get(k) is not None else None
         row['protein_position'] = ctx.get('protein_position')
@@ -61,7 +63,7 @@ def flat_rows(record, features):
         row['region_annotations'] = ' ; '.join(region_text(t) for t in regions)
         row['regional_benchmarks'] = metrics_text(metrics)
         row['regional_benchmark_cohort'] = 'Expanded temporal C' if metrics else None
-        row['regional_benchmark_mode'] = metrics[0]['mode'] if metrics else None
+        row['regional_benchmark_mode'] = model_name(metrics[0]['mode']) if metrics else None
         row['_regions'] = regions
         row['_metrics'] = metrics
         row['_region_status'] = ctx.get('region_detail_status', ctx.get('region_annotation_status'))
@@ -116,8 +118,8 @@ def write_text(out, record, rows, features, seen):
         out.write(f"MVaPRed score (0–100): {display(row['normalized_score'])} | Threshold: {display(row['normalized_threshold'])}\n")
         out.write(f"Calibrated score (0–1): {display(row['model_score'])} | Threshold: {display(row['threshold'])}\n")
         out.write(f"Prediction: {display(row['classification'])} | Model: {display(row['model_mode'])} | Scores: {display(row['available_features'])}/{len(features)}\n")
-        if row['evidence'] and row['model_mode'] != 'LEGACY':
-            evidence = row['evidence'].replace('_', ' ').title()
+        if row['evidence'] and row['model_mode'] != model_name('LEGACY'):
+            evidence = row['evidence']
             out.write(f"Evidence: {evidence} | LR: {display(row['evidence_lr'])}\n")
             if row['evidence_interpretation'] == 'BINARY_AND_EVIDENCE_DISAGREE':
                 out.write('Evidence and prediction disagree.\n')
@@ -157,7 +159,7 @@ def write_text(out, record, rows, features, seen):
         if row['_provisional_count']:
             out.write(f"Additional unverified overlaps: {row['_provisional_count']} (JSONL).\n")
         if metrics:
-            out.write('\nREGIONAL PERFORMANCE | Expanded temporal C cohort | ' + display(metrics[0]['mode']) + '\n')
+            out.write('\nREGIONAL PERFORMANCE | Expanded temporal C cohort | ' + display(model_name(metrics[0]['mode'])) + '\n')
             out.write(f"{'Region':30} {'N':>6} {'Sens.':>8} {'Spec.':>8} {'MCC':>8} {'AUROC':>8}\n")
             for r in metrics:
                 out.write(f"{display(metric_name(r)):30} {r['n']:6d} {r['sensitivity']:8.4f} {r['specificity']:8.4f} {r['mcc']:8.4f} {r['auroc']:8.4f}\n")

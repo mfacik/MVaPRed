@@ -17,6 +17,7 @@ from src.variant_scorer.adaptive_evidence import AdaptiveEvidence
 from src.variant_scorer.clinical_model import ScoreContext
 from src.variant_scorer.evidence import Evidence
 from src.variant_scorer.reporting import write_reports
+from src.variant_scorer.model_names import model_name
 from src.variant_scorer.mvapred_cli_v1 import FEATURES
 
 
@@ -76,6 +77,7 @@ class ClinicalModelTests(unittest.TestCase):
         metrics = json.loads(stdout.getvalue())
         self.assertEqual(len(metrics['primary_binary_metrics']), 4)
         self.assertEqual(metrics['models'], panel.MODEL_SHA)
+        self.assertEqual(metrics['model_names']['ANY_SCORE'], 'Flexible-Score Model')
         self.assertEqual(len(metrics['regional_metrics']['rows']), 90)
 
 
@@ -148,7 +150,7 @@ class ClinicalPanelTests(unittest.TestCase):
             folder, _ = write_reports(got.values(), FEATURES, self.root/'results')
             with (folder/'results.csv').open(encoding='utf-8-sig') as f:
                 row = next(r for r in csv.DictReader(f, delimiter=';') if r['position_1based'] == '123')
-            self.assertEqual(row['model_mode'], mode)
+            self.assertEqual(row['model_mode'], model_name(mode))
             self.assertEqual(row['GEMME'], 'Missing')
             self.assertEqual(row['protein_position'], '42')
             self.assertEqual(row['region_annotation_status'], 'VERIFIED_NATIVE_OVERLAP')
@@ -185,6 +187,7 @@ class ClinicalPanelTests(unittest.TestCase):
         report = next((self.root/'cli').glob('run_*/results.jsonl'))
         record = json.loads(report.read_text())
         self.assertEqual(record['data_access']['model_mode'], 'ANY_SCORE')
+        self.assertEqual(record['data_access']['model_name'], 'Flexible-Score Model')
         model = record['contexts'][0]['model']
         from src.variant_scorer.score_scale import normalized_score
         self.assertEqual(model['normalized_score'], normalized_score(model['score']))
@@ -196,7 +199,32 @@ class ClinicalPanelTests(unittest.TestCase):
         text = (report.parent/'summary.txt').read_text(encoding='utf-8')
         self.assertIn('MVaPRed score (0–100):', text)
         self.assertIn('Calibrated score (0–1):', text)
+        self.assertIn('Model: Flexible-Score Model', text)
+        self.assertNotIn('ANY_SCORE', text)
+        self.assertEqual(row['model_mode'], 'Flexible-Score Model')
+        self.assertEqual(model['model_name'], 'Flexible-Score Model')
 
+
+    def test_model_names_and_aliases(self):
+        for option, old in (('flexible', 'ANY_SCORE'), ('complete', 'ALL12')):
+            # No changes to the underlying scores or checksum-pinned model.
+            first = panel.ClinicalPanel(self.root, option)
+            second = panel.ClinicalPanel(self.root, old)
+            self.assertEqual(first.model, second.model)
+            self.assertEqual(first.query_many([self.key]), second.query_many([self.key]))
+            for alias in (option, old):
+                with redirect_stdout(io.StringIO()):
+                    client.main(['--assembly', 'GRCh38', '--no-regions', '--offline',
+                                 '--clinical-release', str(self.root), '--model-mode', alias,
+                                 '--variant', 'chr1:123:A:G', '--output-dir', str(self.root/alias)])
+                out = next((self.root/alias).glob('run_*/results.jsonl'))
+                model = json.loads(out.read_text())['contexts'][0]['model']
+                self.assertEqual(model['mode'], old)
+                self.assertEqual(model['model_name'], model_name(old))
+                self.assertIn('Model: ' + model_name(old),
+                              (out.parent/'summary.txt').read_text(encoding='utf-8'))
+        with self.assertRaises(ValueError):
+            panel.ClinicalPanel(self.root, 'undefined')
 
     def test_default_remote_and_offline_replay(self):
         # Route the default CLI through actual cache/download code with a

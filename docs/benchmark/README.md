@@ -1,6 +1,6 @@
 # MVaPRed regional benchmark
 
-All scores use the frozen B-trained ridge models and original binary thresholds. ANY_PARTIAL reports the incomplete-score subset routed to ANY_SCORE. A/C were inspected previously; expanded pools exclude every original B connected group. No universal predictor independence is certified.
+All scores use the frozen B-trained ridge models and original binary thresholds. FSM (partial scores) denotes the incomplete-score subset evaluated with the Flexible-Score Model. Figures use FSM for Flexible-Score Model and CSM for Complete-Score Model. A/C were inspected previously; expanded pools exclude every original B connected group. No universal predictor independence is certified.
 
 Region groups overlap. A site is counted once per group; low support (fewer than 20 benign or 20 pathogenic alleles) is not reported as stable performance. Empty groups mean no verified overlapping variants in this dataset, not biological absence.
 
@@ -8,20 +8,20 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 | Model / cohort | Variants | Sensitivity | Specificity | MCC | AUROC | AUPRC | Support |
 |---|---:|---:|---:|---:|---:|---:|---|
-| ANY_SCORE / A_STRICT_CANDIDATE | 20,020 | 0.7903 | 0.9721 | 0.7700 | 0.9740 | 0.8662 | REPORTABLE |
-| ANY_SCORE / C_TEMPORAL_CANDIDATE | 10,016 | 0.7886 | 0.9850 | 0.8051 | 0.9830 | 0.8847 | REPORTABLE |
-| ANY_SCORE / A_EXPANDED_B_GROUP_DISJOINT | 22,362 | 0.7846 | 0.9720 | 0.7688 | 0.9724 | 0.8669 | REPORTABLE |
-| ANY_SCORE / C_EXPANDED_B_GROUP_DISJOINT | 17,819 | 0.7906 | 0.9852 | 0.8066 | 0.9837 | 0.8916 | REPORTABLE |
-| ALL12 / A_STRICT_CANDIDATE | 9,704 | 0.8131 | 0.9791 | 0.8100 | 0.9845 | 0.9006 | REPORTABLE |
-| ALL12 / C_TEMPORAL_CANDIDATE | 5,721 | 0.7738 | 0.9873 | 0.8094 | 0.9857 | 0.8898 | REPORTABLE |
-| ALL12 / A_EXPANDED_B_GROUP_DISJOINT | 10,830 | 0.8083 | 0.9779 | 0.8078 | 0.9830 | 0.9019 | REPORTABLE |
-| ALL12 / C_EXPANDED_B_GROUP_DISJOINT | 9,679 | 0.7998 | 0.9898 | 0.8337 | 0.9897 | 0.9148 | REPORTABLE |
-| ANY_PARTIAL / A_STRICT_CANDIDATE | 10,316 | 0.7280 | 0.9718 | 0.7247 | 0.9606 | 0.8314 | REPORTABLE |
-| ANY_PARTIAL / C_TEMPORAL_CANDIDATE | 4,295 | 0.6927 | 0.9882 | 0.7499 | 0.9768 | 0.8701 | REPORTABLE |
-| ANY_PARTIAL / A_EXPANDED_B_GROUP_DISJOINT | 11,532 | 0.7140 | 0.9728 | 0.7178 | 0.9582 | 0.8253 | REPORTABLE |
-| ANY_PARTIAL / C_EXPANDED_B_GROUP_DISJOINT | 8,140 | 0.7111 | 0.9844 | 0.7496 | 0.9736 | 0.8568 | REPORTABLE |
+| Flexible-Score Model / A_STRICT_CANDIDATE | 20,020 | 0.7903 | 0.9721 | 0.7700 | 0.9740 | 0.8662 | REPORTABLE |
+| Flexible-Score Model / C_TEMPORAL_CANDIDATE | 10,016 | 0.7886 | 0.9850 | 0.8051 | 0.9830 | 0.8847 | REPORTABLE |
+| Flexible-Score Model / A_EXPANDED_B_GROUP_DISJOINT | 22,362 | 0.7846 | 0.9720 | 0.7688 | 0.9724 | 0.8669 | REPORTABLE |
+| Flexible-Score Model / C_EXPANDED_B_GROUP_DISJOINT | 17,819 | 0.7906 | 0.9852 | 0.8066 | 0.9837 | 0.8916 | REPORTABLE |
+| Complete-Score Model / A_STRICT_CANDIDATE | 9,704 | 0.8131 | 0.9791 | 0.8100 | 0.9845 | 0.9006 | REPORTABLE |
+| Complete-Score Model / C_TEMPORAL_CANDIDATE | 5,721 | 0.7738 | 0.9873 | 0.8094 | 0.9857 | 0.8898 | REPORTABLE |
+| Complete-Score Model / A_EXPANDED_B_GROUP_DISJOINT | 10,830 | 0.8083 | 0.9779 | 0.8078 | 0.9830 | 0.9019 | REPORTABLE |
+| Complete-Score Model / C_EXPANDED_B_GROUP_DISJOINT | 9,679 | 0.7998 | 0.9898 | 0.8337 | 0.9897 | 0.9148 | REPORTABLE |
+| Flexible-Score Model (partial scores) / A_STRICT_CANDIDATE | 10,316 | 0.7280 | 0.9718 | 0.7247 | 0.9606 | 0.8314 | REPORTABLE |
+| Flexible-Score Model (partial scores) / C_TEMPORAL_CANDIDATE | 4,295 | 0.6927 | 0.9882 | 0.7499 | 0.9768 | 0.8701 | REPORTABLE |
+| Flexible-Score Model (partial scores) / A_EXPANDED_B_GROUP_DISJOINT | 11,532 | 0.7140 | 0.9728 | 0.7178 | 0.9582 | 0.8253 | REPORTABLE |
+| Flexible-Score Model (partial scores) / C_EXPANDED_B_GROUP_DISJOINT | 8,140 | 0.7111 | 0.9844 | 0.7496 | 0.9736 | 0.8568 | REPORTABLE |
 
-## ANY_SCORE — A_STRICT_CANDIDATE
+## Flexible-Score Model — A_STRICT_CANDIDATE
 
 ### Exact region
 
@@ -137,7 +137,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ANY_SCORE_A_STRICT_CANDIDATE_named.svg)
 
-## ANY_SCORE — C_TEMPORAL_CANDIDATE
+## Flexible-Score Model — C_TEMPORAL_CANDIDATE
 
 ### Exact region
 
@@ -253,7 +253,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ANY_SCORE_C_TEMPORAL_CANDIDATE_named.svg)
 
-## ANY_SCORE — A_EXPANDED_B_GROUP_DISJOINT
+## Flexible-Score Model — A_EXPANDED_B_GROUP_DISJOINT
 
 ### Exact region
 
@@ -369,7 +369,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ANY_SCORE_A_EXPANDED_B_GROUP_DISJOINT_named.svg)
 
-## ANY_SCORE — C_EXPANDED_B_GROUP_DISJOINT
+## Flexible-Score Model — C_EXPANDED_B_GROUP_DISJOINT
 
 ### Exact region
 
@@ -485,7 +485,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ANY_SCORE_C_EXPANDED_B_GROUP_DISJOINT_named.svg)
 
-## ALL12 — A_STRICT_CANDIDATE
+## Complete-Score Model — A_STRICT_CANDIDATE
 
 ### Exact region
 
@@ -601,7 +601,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ALL12_A_STRICT_CANDIDATE_named.svg)
 
-## ALL12 — C_TEMPORAL_CANDIDATE
+## Complete-Score Model — C_TEMPORAL_CANDIDATE
 
 ### Exact region
 
@@ -717,7 +717,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ALL12_C_TEMPORAL_CANDIDATE_named.svg)
 
-## ALL12 — A_EXPANDED_B_GROUP_DISJOINT
+## Complete-Score Model — A_EXPANDED_B_GROUP_DISJOINT
 
 ### Exact region
 
@@ -833,7 +833,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ALL12_A_EXPANDED_B_GROUP_DISJOINT_named.svg)
 
-## ALL12 — C_EXPANDED_B_GROUP_DISJOINT
+## Complete-Score Model — C_EXPANDED_B_GROUP_DISJOINT
 
 ### Exact region
 
@@ -949,7 +949,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ALL12_C_EXPANDED_B_GROUP_DISJOINT_named.svg)
 
-## ANY_PARTIAL — A_STRICT_CANDIDATE
+## Flexible-Score Model (partial scores) — A_STRICT_CANDIDATE
 
 ### Exact region
 
@@ -1065,7 +1065,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ANY_PARTIAL_A_STRICT_CANDIDATE_named.svg)
 
-## ANY_PARTIAL — C_TEMPORAL_CANDIDATE
+## Flexible-Score Model (partial scores) — C_TEMPORAL_CANDIDATE
 
 ### Exact region
 
@@ -1181,7 +1181,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ANY_PARTIAL_C_TEMPORAL_CANDIDATE_named.svg)
 
-## ANY_PARTIAL — A_EXPANDED_B_GROUP_DISJOINT
+## Flexible-Score Model (partial scores) — A_EXPANDED_B_GROUP_DISJOINT
 
 ### Exact region
 
@@ -1297,7 +1297,7 @@ Region groups overlap. A site is counted once per group; low support (fewer than
 
 ![Named binding site or domain metrics](figures/ANY_PARTIAL_A_EXPANDED_B_GROUP_DISJOINT_named.svg)
 
-## ANY_PARTIAL — C_EXPANDED_B_GROUP_DISJOINT
+## Flexible-Score Model (partial scores) — C_EXPANDED_B_GROUP_DISJOINT
 
 ### Exact region
 
@@ -1424,4 +1424,4 @@ The evidence bands are the archived research cutoffs. Out-of-calibration scores 
 
 The [single-feature OOF table](single_predictors.tsv) and [matched complete-case table](matched_complete_comparison.tsv) are unchanged aggregate exports from primary benchmark job 7232987. Original evidence archive SHA-256: `1d6b945df0a467164bebcba570cdf52d1897de92cabf17ee6d27ec70b9331f1a`.
 
-[ANY_SCORE selection](selection_ANY_SCORE.json) · [ALL12 selection](selection_ALL12.json) · [Ridge pooled B OOF metrics](ridge_B_oof.tsv). All originate from the same primary benchmark archive; the Ridge table is a two-row subset of its binary metrics.
+[Flexible-Score Model selection](selection_ANY_SCORE.json) · [Complete-Score Model selection](selection_ALL12.json) · [Ridge pooled B OOF metrics](ridge_B_oof.tsv). All originate from the same primary benchmark archive; the Ridge table is a two-row subset of its binary metrics.

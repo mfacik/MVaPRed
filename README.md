@@ -15,7 +15,7 @@ The scoring framework combines a curated database of precomputed variant scores 
 - Transcript-specific consequences in validated MANE Select and MANE Plus Clinical contexts (MANE v1.5).
 - Twelve component scores, binary B/LB versus LP/P research predictions, and separate likelihood-ratio evidence levels.
 - The default scoring panel covers verified clinical alleles; it is not the complete genome-wide MASTER collection.
-- Checksum-verified clinical score shards from a pinned Hugging Face commit, with a local cache. The original broad-coverage model is separately available through the explicit legacy option; scores from the releases are not mixed.
+- Checksum-verified clinical score shards from a pinned Hugging Face commit, with a local cache. The Original Reference Model (broad-coverage release) is separately available through the explicit legacy option; scores from the releases are not mixed.
 - Available verified Region Atlas groups, including protein domains, functional sites, motifs and disorder, in the clinical panel.
 - Separate results for distinct transcript and protein contexts, with source provenance and explicit missing values.
 
@@ -61,10 +61,10 @@ The default clinical panel (175,595 recovered clinical context rows,
 
 ```bash
 python mvapred.py --benchmark-info
-python mvapred.py --assembly GRCh38 --offline --clinical-release /path/to/mvapred_clinical_research --region-atlas /path/to/region_atlas --model-mode ANY_SCORE --variant chr11:5227002:T:A
+python mvapred.py --assembly GRCh38 --offline --clinical-release /path/to/mvapred_clinical_research --region-atlas /path/to/region_atlas --model-mode flexible --variant chr11:5227002:T:A
 ```
 
-Use `--model-mode ALL12` to require all twelve native scores. An allele outside the
+Use `--model-mode complete` to require all twelve native scores. An allele outside the
 verified clinical panel receives an explicit HOLD. The clinical mode does not use
 the original remote predictor shards or silently fall back to a different model.
 The full MASTER index is not part of the clinical panel. For original broad-coverage scoring, explicitly pass `--legacy`; that model is not the model evaluated in the new benchmark.
@@ -110,8 +110,8 @@ Results are reported separately for each supported transcript and protein contex
 | `--clinical-release` | Reads the verified local clinical panel |
 | `--region-atlas` | Reads the checksum-verified local Region Atlas |
 | `--no-regions` | Skips detailed Atlas annotations without modifying scores |
-| `--model-mode` | Selects ANY_SCORE (default) or ALL12 in clinical mode |
-| `--legacy` | Explicitly select the original model and score release |
+| `--model-mode` | Selects `flexible` (default) or `complete` in clinical mode |
+| `--legacy` | Select the Original Reference Model and its score release |
 | `--benchmark-info` | Displays the clinical models' global and regional aggregate results |
 
 The console provides a concise analysis summary and the locations of the generated output files.
@@ -133,8 +133,8 @@ Variant: 11:193112:C:T | rsID: -
 ENSG00000188076.3 | R5C | MANE Select
 MVaPRed score (0–100): 13.566688 | Threshold: 45.348504
 Calibrated score (0–1): 0.00060660665 | Threshold: 0.32160674
-Prediction: B/LB | Model: ANY_SCORE | Scores: 11/12
-Evidence: Benign Moderate | LR: 0.0068267606
+Prediction: B/LB | Model: Flexible-Score Model | Scores: 11/12
+Evidence: Moderate benign | LR: 0.0068267606
 ```
 
 This example demonstrates output format and missing-score handling, not
@@ -164,17 +164,24 @@ penalty, $\lambda=0.001$) followed by beta calibration. Both models use group B 
 
 | Mode | Development alleles | Connected groups | Input features | Missing scores |
 |---|---:|---:|---|---|
-| ANY_SCORE (default) | 35,807 | 5,957 | 12 native scores + 12 missingness indicators | At least one score required |
-| ALL12 | 19,523 | 4,148 | 12 native scores | All twelve required |
+| Flexible-Score Model (default) | 35,807 | 5,957 | 12 native scores + 12 missingness indicators | At least one score required |
+| Complete-Score Model | 19,523 | 4,148 | 12 native scores | All twelve required |
+
+The Flexible-Score Model (FSM) and Complete-Score Model (CSM) have the same
+frozen parameters as the archived models. Their names are used in human-readable
+reports; JSONL keeps the original model identifiers alongside `model_name` for
+reproducibility. The CSV `model_mode` column uses the display name. Older CLI
+options remain accepted as compatibility aliases. CSV evidence labels use the
+same wording as the table below; full technical evidence codes remain in JSONL.
 
 ### Missing-score handling
 
-ANY_SCORE internally replaces a genuinely missing native score with its
+The Flexible-Score Model internally replaces a genuinely missing native score with its
 development-set median and adds a binary missingness indicator. The combined
-vector is standardized using frozen development means and scales. ALL12
+vector is standardized using frozen development means and scales. The Complete-Score Model
 standardizes the twelve scores without indicators. Native missing values
 remain `Missing` in reports; imputation is only for inference. All-missing
-contexts or incomplete ALL12 contexts receive HOLD. Retrieval and integrity
+contexts or incomplete Complete-Score Model contexts receive HOLD. Retrieval and integrity
 failures are not treated as biological missingness.
 
 ### Prediction score
@@ -195,7 +202,7 @@ $[10^{-8},1-10^{-8}]$ prevents undefined logarithms. Higher scores indicate a
 stronger pathogenic-side model tendency, not individual clinical probability
 or population risk.
 
-| Parameter | ANY_SCORE | ALL12 |
+| Parameter | Flexible-Score Model | Complete-Score Model |
 |---|---:|---:|
 | Ridge penalty | 0.001 | 0.001 |
 | Beta $a$ | 1.184332 | 1.201794 |
@@ -207,8 +214,8 @@ or population risk.
 Scores below the binary threshold are assigned to the benign/likely benign
 (B/LB) benchmark group; scores at or above it are assigned to the likely
 pathogenic/pathogenic (LP/P) group. These are not individual clinical classes. No training occurs at query time. Full precision:
-[ANY_SCORE](models/clinical/model_ANY_SCORE.json) and
-[ALL12](models/clinical/model_ALL12.json).
+[Flexible-Score Model](models/clinical/model_ANY_SCORE.json) and
+[Complete-Score Model](models/clinical/model_ALL12.json).
 
 ### Normalized MVaPRed score
 
@@ -239,17 +246,17 @@ $$
 Evidence strength uses conservative bounds on this interval statistic. The
 following ranges combine adjacent bins with the same evidence label.
 
-| Research evidence | ANY_SCORE (0–100) | ALL12 (0–100) |
+| Research evidence | Flexible-Score Model (0–100) | Complete-Score Model (0–100) |
 |---|---|---|
-| Strong benign | Not attained | [0, 18.493036) |
-| Moderate benign | [0, 23.461565) | [18.493036, 24.150770) |
-| Supporting benign | [23.461565, 31.828605) | [24.150770, 32.062403) |
-| Below supporting threshold | [31.828605, 44.920106) | [32.062403, 48.642337) |
-| Supporting pathogenic | [44.920106, 49.758239) | [48.642337, 52.654679) |
-| Moderate pathogenic | [49.758239, 60.826759) | [52.654679, 66.661964) |
-| Strong pathogenic | [60.826759, 100] | [66.661964, 100] |
+| Strong benign | Not attained | &lt; 18.493036 |
+| Moderate benign | &lt; 23.461565 | 18.493036 ≤ S &lt; 24.150770 |
+| Supporting benign | 23.461565 ≤ S &lt; 31.828605 | 24.150770 ≤ S &lt; 32.062403 |
+| Insufficient evidence | 31.828605 ≤ S &lt; 44.920106 | 32.062403 ≤ S &lt; 48.642337 |
+| Supporting pathogenic | 44.920106 ≤ S &lt; 49.758239 | 48.642337 ≤ S &lt; 52.654679 |
+| Moderate pathogenic | 49.758239 ≤ S &lt; 60.826759 | 52.654679 ≤ S &lt; 66.661964 |
+| Strong pathogenic | ≥ 60.826759 | ≥ 66.661964 |
 
-These are transformed display boundaries, rounded to six decimals. Intervals
+S denotes the normalized score (0–100). These display boundaries are rounded to six decimals. Intervals
 are lower-inclusive and upper-exclusive, except the final interval includes
 100. Classification and evidence use the exact original 0–1 boundaries,
 support and LR estimates in the [adaptive evidence profile](models/clinical/adaptive_evidence_profile.json).
@@ -341,8 +348,8 @@ The previous Atlas categories and source statuses were reproduced at 161,285
 clinical protein positions with zero mismatches. Regional benchmark results
 attached to scored clinical contexts describe verified exact categories,
 region families, explicitly named features and reportable native domain IDs.
-Incomplete ANY_SCORE contexts receive the ANY_PARTIAL subset metrics; complete
-ANY_SCORE contexts receive the aggregate ANY_SCORE metrics. These are cohort
+For the Flexible-Score Model, contexts with missing scores receive the partial-score
+subset metrics; complete contexts receive its aggregate metrics. These are cohort
 statistics, not individual confidence. Native ligand qualifiers are included
 only when the separately prepared clinical supplement is installed and an exact
 native locator matches; that supplement is not bundled in this repository.
@@ -387,24 +394,24 @@ Model selection, parameter optimization, and classification threshold determinat
 ### Global Performance
 
 The original B-selected frozen Ridge models were evaluated on group-disjoint candidate
-cohorts. Binary evaluation combines B/LB and LP/P. ANY_SCORE permits missing component
-scores; ALL12 requires all twelve.
+cohorts. Binary evaluation combines B/LB and LP/P. Flexible-Score Model permits missing component
+scores; Complete-Score Model requires all twelve.
 
 | Cohort | Mode | Variants | Sensitivity | Specificity | Accuracy | MCC | F1 | AUROC | AUPRC |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| A | ANY_SCORE | 20,020 | 0.7903 | 0.9721 | 0.9485 | 0.7700 | 0.7995 | 0.9740 | 0.8662 |
-| C | ANY_SCORE | 10,016 | 0.7886 | 0.9850 | 0.9641 | 0.8051 | 0.8240 | 0.9830 | 0.8847 |
-| A | ALL12 | 9,704 | 0.8131 | 0.9791 | 0.9569 | 0.8100 | 0.8344 | 0.9845 | 0.9006 |
-| C | ALL12 | 5,721 | 0.7738 | 0.9873 | 0.9622 | 0.8094 | 0.8280 | 0.9857 | 0.8898 |
+| A | Flexible-Score Model | 20,020 | 0.7903 | 0.9721 | 0.9485 | 0.7700 | 0.7995 | 0.9740 | 0.8662 |
+| C | Flexible-Score Model | 10,016 | 0.7886 | 0.9850 | 0.9641 | 0.8051 | 0.8240 | 0.9830 | 0.8847 |
+| A | Complete-Score Model | 9,704 | 0.8131 | 0.9791 | 0.9569 | 0.8100 | 0.8344 | 0.9845 | 0.9006 |
+| C | Complete-Score Model | 5,721 | 0.7738 | 0.9873 | 0.9622 | 0.8094 | 0.8280 | 0.9857 | 0.8898 |
 
 The expanded retrospective evaluation excludes all original B development groups, without retraining or changing the thresholds:
 
 | Cohort | Mode | Variants | Sensitivity | Specificity | MCC | AUROC | AUPRC |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Expanded A | ANY_SCORE | 22,362 | 0.7846 | 0.9720 | 0.7688 | 0.9724 | 0.8669 |
-| Expanded C | ANY_SCORE | 17,819 | 0.7906 | 0.9852 | 0.8066 | 0.9837 | 0.8916 |
-| Expanded A | ALL12 | 10,830 | 0.8083 | 0.9779 | 0.8078 | 0.9830 | 0.9019 |
-| Expanded C | ALL12 | 9,679 | 0.7998 | 0.9898 | 0.8337 | 0.9897 | 0.9148 |
+| Expanded A | Flexible-Score Model | 22,362 | 0.7846 | 0.9720 | 0.7688 | 0.9724 | 0.8669 |
+| Expanded C | Flexible-Score Model | 17,819 | 0.7906 | 0.9852 | 0.8066 | 0.9837 | 0.8916 |
+| Expanded A | Complete-Score Model | 10,830 | 0.8083 | 0.9779 | 0.8078 | 0.9830 | 0.9019 |
+| Expanded C | Complete-Score Model | 9,679 | 0.7998 | 0.9898 | 0.8337 | 0.9897 | 0.9148 |
 
 ![Expanded temporal ROC curves](docs/benchmark/figures/C_EXPANDED_B_GROUP_DISJOINT_ROC.svg)
 
@@ -416,7 +423,7 @@ These are not per-variant confidence estimates. The default client uses these cl
 ### Four-Class Evaluation
 
 The B/LB/LP/P four-class experiments did not pass the predefined development
-gate (macro F1: 0.429 for ANY_SCORE and 0.442 for ALL12). The separation of
+gate (macro F1: 0.429 for Flexible-Score Model and 0.442 for Complete-Score Model). The separation of
 individual labels does not support four-class deployment. The final clinical
 panel retains binary Ridge prediction and the separate adaptive evidence map.
 See [four-class experiments](docs/FINAL_EXPERIMENTS.md) and
@@ -427,14 +434,14 @@ See [four-class experiments](docs/FINAL_EXPERIMENTS.md) and
 Primary model selection used nested grouped out-of-fold (OOF) predictions on
 B only, with average precision (AP) as the selection criterion.
 
-| Method | B ANY_SCORE AP | B ALL12 AP |
+| Method | B Flexible-Score Model AP | B Complete-Score Model AP |
 |---|---:|---:|
 | Ridge logistic regression | 0.7997 | 0.8352 |
 | Gaussian naive Bayes | 0.6357 | 0.7670 |
 | Shrinkage LDA | 0.7710 | 0.8221 |
 
-Ridge was selected in both modes ([ANY_SCORE selection](docs/benchmark/selection_ANY_SCORE.json),
-[ALL12 selection](docs/benchmark/selection_ALL12.json)). Broader model comparisons and four-class
+Ridge was selected in both modes ([Flexible-Score Model selection](docs/benchmark/selection_ANY_SCORE.json),
+[Complete-Score Model selection](docs/benchmark/selection_ALL12.json)). Broader model comparisons and four-class
 experiments were secondary research; A/C rankings were not used to promote a
 different model.
 
@@ -444,7 +451,7 @@ training folds.
 
 | Score / model | AUROC | AUPRC |
 |---|---:|---:|
-| MVaPRed ALL12 (Ridge) | 0.9604 | 0.8352 |
+| MVaPRed Complete-Score Model (Ridge) | 0.9604 | 0.8352 |
 | ESM1b | 0.9301 | 0.7647 |
 | PROVEAN | 0.9248 | 0.7019 |
 | GPN_Star | 0.9243 | 0.7018 |
@@ -469,7 +476,7 @@ BayesDel, AlphaMissense or CADD.
 
 Region Atlas supports systematic evaluation of predictive performance across functional, evolutionary, and structural protein environments. Regional analyses use the same prediction model and classification thresholds as global evaluation.
 
-The following strata use the expanded A / ANY_SCORE cohort. Strata may overlap.
+The following strata use the expanded A / Flexible-Score Model cohort. Strata may overlap.
 
 | Exact region | Variants | Sensitivity | Specificity | MCC | AUROC | Support |
 |---|---:|---:|---:|---:|---:|---|

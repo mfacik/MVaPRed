@@ -113,6 +113,11 @@ class RegionIntegrationTests(unittest.TestCase):
         self.assertNotIn('region_tags', row)
         self.assertNotIn('region_source_status', row)
         self.assertNotIn('PROVISIONAL', text)
+        self.assertIn('Model: Flexible-Score Model', text)
+        self.assertIn('Flexible-Score Model (partial scores)', text)
+        self.assertNotIn('ANY_SCORE', text)
+        self.assertNotIn('ANY_PARTIAL', text)
+        self.assertEqual(row['regional_benchmark_mode'], 'Flexible-Score Model (partial scores)')
         shard=ra.bucket(self.context['protein_sha256'])
         bad=Path(self.cache)/'region_atlas'/rr.REVISION/f'intervals/{shard}.tsv.gz'
         with bad.open('ab') as f:

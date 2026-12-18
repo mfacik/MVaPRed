@@ -246,7 +246,7 @@ following ranges combine adjacent bins with the same evidence label.
 
 | Research evidence | Flexible-Score Model (0–100) | Complete-Score Model (0–100) |
 |---|---|---|
-| Strong benign | Not attained | &lt; 18.493036 |
+| Strong benign | < 18.000 | &lt; 18.493036 |
 | Moderate benign | &lt; 23.461565 | 18.493036 ≤ S &lt; 24.150770 |
 | Supporting benign | 23.461565 ≤ S &lt; 31.828605 | 24.150770 ≤ S &lt; 32.062403 |
 | Insufficient evidence | 31.828605 ≤ S &lt; 44.920106 | 32.062403 ≤ S &lt; 48.642337 |

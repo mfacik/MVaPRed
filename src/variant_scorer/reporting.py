@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from .score_scale import display_fields
 from .report_regions import compact_regions, compact_metrics, region_text, metric_name, metrics_text
 
 IDENTITY = ('gene', 'gene_id', 'hgnc', 'role', 'refseq_transcript', 'refseq_protein',
@@ -19,7 +20,7 @@ def columns(features):
     return ('rsid', 'chromosome', 'position_1based', 'ref', 'alt', 'gene', 'gene_id',
             'change', 'protein_position', 'role', 'refseq_transcript', 'refseq_protein',
             'ensembl_transcript', 'ensembl_protein', 'exon', 'consequence',
-            'model_score', 'classification', 'model_mode', 'threshold', 'available_features',
+            'normalized_score', 'normalized_threshold', 'model_score', 'classification', 'model_mode', 'threshold', 'available_features',
             'missing_features', 'evidence', 'evidence_lr', 'evidence_lr_ci95',
             'evidence_extrapolation', *features, 'region_annotation_status',
             'region_annotations', 'regional_benchmark_cohort', 'regional_benchmark_mode', 'regional_benchmarks', 'query_status', 'input', 'reason')
@@ -46,6 +47,7 @@ def flat_rows(record, features):
                    warning=m.get('warning'))
         # Clinical evidence is separate from the binary label and from known clinical truth.
         row['model_mode'] = m.get('mode')
+        row.update(display_fields(m))
         for k in ('evidence', 'evidence_lr', 'evidence_support_count', 'evidence_support_groups', 'evidence_extrapolation', 'evidence_interpretation'):
             row[k] = m.get(k)
         for k in ('evidence_lr_ci95', 'evidence_interval'):
@@ -111,7 +113,8 @@ def write_text(out, record, rows, features, seen):
         if row['model_status'] is None:
             out.write(f"Consequence: {display(row['consequence'])}\n")
             continue
-        out.write(f"MVaPRed score: {display(row['model_score'])} | Threshold: {display(row['threshold'])}\n")
+        out.write(f"MVaPRed score (0–100): {display(row['normalized_score'])} | Threshold: {display(row['normalized_threshold'])}\n")
+        out.write(f"Calibrated score (0–1): {display(row['model_score'])} | Threshold: {display(row['threshold'])}\n")
         out.write(f"Prediction: {display(row['classification'])} | Model: {display(row['model_mode'])} | Scores: {display(row['available_features'])}/{len(features)}\n")
         if row['evidence'] and row['model_mode'] != 'LEGACY':
             evidence = row['evidence'].replace('_', ' ').title()

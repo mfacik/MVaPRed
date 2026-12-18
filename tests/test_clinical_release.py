@@ -183,7 +183,19 @@ class ClinicalPanelTests(unittest.TestCase):
             client.main(['--assembly', 'GRCh38', '--no-regions', '--offline', '--clinical-release', str(self.root),
                          '--variant', 'chr1:123:A:G', '--output-dir', str(self.root/'cli')])
         report = next((self.root/'cli').glob('run_*/results.jsonl'))
-        self.assertEqual(json.loads(report.read_text())['data_access']['model_mode'], 'ANY_SCORE')
+        record = json.loads(report.read_text())
+        self.assertEqual(record['data_access']['model_mode'], 'ANY_SCORE')
+        model = record['contexts'][0]['model']
+        from src.variant_scorer.score_scale import normalized_score
+        self.assertEqual(model['normalized_score'], normalized_score(model['score']))
+        self.assertEqual(model['normalized_threshold'], normalized_score(model['threshold']))
+        with (report.parent/'results.csv').open(encoding='utf-8-sig') as f:
+            row = next(csv.DictReader(f, delimiter=';'))
+        self.assertEqual(float(row['normalized_score']), model['normalized_score'])
+        self.assertEqual(float(row['model_score']), model['score'])
+        text = (report.parent/'summary.txt').read_text(encoding='utf-8')
+        self.assertIn('MVaPRed score (0–100):', text)
+        self.assertIn('Calibrated score (0–1):', text)
 
 
     def test_default_remote_and_offline_replay(self):

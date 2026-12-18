@@ -92,7 +92,7 @@ The reporting framework organizes variant-level results across the following cat
 | Protein information | Versioned MANE protein identity; verified UniProt cross-references in the clinical panel |
 | Amino acid substitution | Protein position, reference and alternative amino acids |
 | Component scores | Individual scores from the 12 integrated score features |
-| Pathogenicity prediction | Calibrated research score, likelihood-ratio evidence and a separate binary benchmark prediction |
+| Pathogenicity prediction | Normalized MVaPRed score (0–100), original calibrated score, likelihood-ratio evidence and a separate binary benchmark prediction |
 | Biological annotations | All overlapping verified and provisional Region Atlas annotations, source names, IDs, positions and provenance |
 | Benchmark performance | Applicable regional cohort metrics in variant output; global and regional aggregates using `--benchmark-info` |
 | Provenance | Data source, predictor version, mapping evidence, and score retrieval method |
@@ -131,7 +131,8 @@ Selected lines from the actual generated report:
 ```text
 Variant: 11:193112:C:T | rsID: -
 ENSG00000188076.3 | R5C | MANE Select
-MVaPRed score: 0.00060660665 | Threshold: 0.32160674
+MVaPRed score (0–100): 13.566688 | Threshold: 45.348504
+Calibrated score (0–1): 0.00060660665 | Threshold: 0.32160674
 Prediction: B/LB | Model: ANY_SCORE | Scores: 11/12
 Evidence: Benign Moderate | LR: 0.0068267606
 ```
@@ -200,13 +201,31 @@ or population risk.
 | Beta $a$ | 1.184332 | 1.201794 |
 | Beta $b$ | 0.688867 | 0.693915 |
 | Beta $c$ | 0.443609 | 0.480275 |
-| Binary decision threshold | 0.321607 | 0.418098 |
+| Binary decision threshold (calibrated) | 0.321607 | 0.418098 |
+| Binary decision threshold (0–100) | 45.348504 | 47.935019 |
 
 Scores below the binary threshold are assigned to the benign/likely benign
 (B/LB) benchmark group; scores at or above it are assigned to the likely
 pathogenic/pathogenic (LP/P) group. These are not individual clinical classes. No training occurs at query time. Full precision:
 [ANY_SCORE](models/clinical/model_ANY_SCORE.json) and
 [ALL12](models/clinical/model_ALL12.json).
+
+### Normalized MVaPRed score
+
+For readability, the reported MVaPRed score uses a fixed monotonic transform
+of the original calibrated score $s$:
+
+$$
+S=100 \frac{s^{1/4}}{s^{1/4}+(1-s)^{1/4}}
+$$
+
+This is equivalent to scaling the log-odds by one quarter. It expands the
+display scale near 0 and 1. It is **not a probability or a percentile**.
+The transformation is for presentation only: no model is retrained, no LR
+is recalculated, and classification, ranking and native scores are unchanged.
+The CSV and JSONL retain the full-precision original scores and thresholds
+alongside `normalized_score` and `normalized_threshold`. HOLD scores
+remain missing. Decisions always use the original calibrated values.
 
 ### Research likelihood-ratio evidence
 
@@ -220,20 +239,21 @@ $$
 Evidence strength uses conservative bounds on this interval statistic. The
 following ranges combine adjacent bins with the same evidence label.
 
-| Research evidence | ANY_SCORE | ALL12 |
+| Research evidence | ANY_SCORE (0–100) | ALL12 (0–100) |
 |---|---|---|
-| Strong benign | Not attained | [0, 0.002643) |
-| Moderate benign | [0, 0.008752) | [0.002643, 0.010174) |
-| Supporting benign | [0.008752, 0.045363) | [0.010174, 0.047263) |
-| Below supporting threshold | [0.045363, 0.306699) | [0.047263, 0.445893) |
-| Supporting pathogenic | [0.306699, 0.490331) | [0.445893, 0.604715) |
-| Moderate pathogenic | [0.490331, 0.853228) | [0.604715, 0.941130) |
-| Strong pathogenic | [0.853228, 1] | [0.941130, 1] |
+| Strong benign | Not attained | [0, 18.493036) |
+| Moderate benign | [0, 23.461565) | [18.493036, 24.150770) |
+| Supporting benign | [23.461565, 31.828605) | [24.150770, 32.062403) |
+| Below supporting threshold | [31.828605, 44.920106) | [32.062403, 48.642337) |
+| Supporting pathogenic | [44.920106, 49.758239) | [48.642337, 52.654679) |
+| Moderate pathogenic | [49.758239, 60.826759) | [52.654679, 66.661964) |
+| Strong pathogenic | [60.826759, 100] | [66.661964, 100] |
 
-Intervals are lower-inclusive and upper-exclusive, except the final interval
-includes 1. Values are rounded; exact boundaries, support and LR estimates
-are in the [adaptive evidence profile](models/clinical/adaptive_evidence_profile.json).
-The highest pooled intervals extend beyond observed B scores (approximately
+These are transformed display boundaries, rounded to six decimals. Intervals
+are lower-inclusive and upper-exclusive, except the final interval includes
+100. Classification and evidence use the exact original 0–1 boundaries,
+support and LR estimates in the [adaptive evidence profile](models/clinical/adaptive_evidence_profile.json).
+The highest pooled intervals extend beyond observed B calibrated scores (approximately
 0.989798 and 0.989496); such values receive an extrapolation flag. Binary
 predictions and evidence strength answer different questions and may disagree.
 Below-supporting evidence is unresolved, not a benign clinical interpretation.

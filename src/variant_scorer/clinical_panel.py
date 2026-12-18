@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 
 from .clinical_model import ScoreContext
+from .score_scale import display_fields
 from .adaptive_evidence import AdaptiveEvidence, PROFILE_SHA
 from .evidence import load_benchmark_metrics
 
@@ -129,6 +130,7 @@ class ClinicalPanel:
                      mode=self.mode, available_features=12-len(missing), missing_features=missing,
                      classification=result['binary_prediction'],
                      warning='Research evidence only; not a clinical classification or population risk.')
+        model.update(display_fields(model))
         man = crossrefs(row['mane_crossrefs_json'], 3)
         uni = crossrefs(row['uniprot_crossrefs_json'], 4)
         require(man, 'Missing validated MANE cross-reference')

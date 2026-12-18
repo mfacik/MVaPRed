@@ -18,6 +18,7 @@ from . import mvapred_cli_v1 as local, network_v1 as net
 from .rasp_portable_v1 import PortableLookup
 from .hpc import resource_guard
 from .reporting import write_reports
+from .score_scale import display_fields
 
 REPO = 'mfacik/MVaPRED_datasets'
 BASE = 'be1c3c8be45e92708363769fb78b046abf0dfca9'
@@ -264,6 +265,7 @@ def main(argv=None):
                     if model:
                         model['classification'] = {'P_LP_LIKE':'LP_P','B_LB_LIKE':'B_LB'}.get(model.get('classification'))
                         model['mode'] = 'LEGACY'
+                        model.update(display_fields(model))
                 if rs:out['rsid_resolution']={k:v for k,v in rs.items() if k!='variants'}
                 batch.append(out)
         yield from annotate(batch, None)

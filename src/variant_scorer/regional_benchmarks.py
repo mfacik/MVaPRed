@@ -136,4 +136,15 @@ def metrics_for(keys, model):
         for raw in index.get((subset, key), []):
             entry = dict(raw)
             entry.update(predictor='MVaPRed', model_mode=mode, model_name=model_name(mode),
-                         benchmark_subset_name=model_name(subset), primary_job=extended_metrics()['primary
+                         benchmark_subset_name=model_name(subset), primary_job=extended_metrics()['primary_job'],
+                         granularity=key.split(':', 1)[0], low_support=raw['support'] != 'REPORTABLE',
+                         scope='Cohort-level performance; overlapping strata; not individual confidence')
+            if 'threshold' in entry and entry['threshold'] != model['threshold']:
+                raise ValueError('Regional benchmark threshold mismatch')
+            # Small strata remain visible by denominator, not as reliable performance.
+            if entry['low_support']:
+                keep = ('mode','cohort','region','n','positive','negative','groups','support',
+                        'predictor','model_mode','model_name','benchmark_subset_name','primary_job','granularity','low_support','scope')
+                entry = {k: entry[k] for k in keep if k in entry}
+            rows.append(entry)
+    return rows

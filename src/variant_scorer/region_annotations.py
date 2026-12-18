@@ -7,6 +7,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+# Hash-bucket layout and allowed annotation constants
 BUCKETS = [f"{i:02x}" for i in range(32)]
 VERIFIED = {'NATIVE_REGION_EXACT_SEQUENCE', 'NATIVE_BOND_ENDPOINTS'}
 CANDIDATES = {'NATIVE_INTERVAL_CANDIDATE', 'CHAIN_RANGE_ONLY'}
@@ -21,11 +22,13 @@ FUNCTIONAL = {'ACTIVE_SITE', 'BINDING_SITE', 'FUNCTIONAL_SITE', 'DNA_BINDING',
 
 
 def require(ok, msg):
+    # Raise ValueError when a validation or integrity check fails
     if not ok:
         raise ValueError(msg)
 
 
 def sha(path):
+    # Stream a file in 1 MiB chunks to compute its SHA-256 hex digest
     h = hashlib.sha256()
     with Path(path).open('rb') as f:
         for block in iter(lambda: f.read(1024 * 1024), b''):
@@ -34,11 +37,13 @@ def sha(path):
 
 
 def bucket(h):
+    # Map a 64-char hex protein SHA-256 to one of the 32 bucket names
     require(isinstance(h, str) and re.fullmatch('[0-9a-f]{64}', h), 'Invalid protein SHA256')
     return f"{int(h[:2], 16) % len(BUCKETS):02x}"
 
 
 def rows(path, fields):
+    # Read a gzipped TSV and verify exact column names and complete rows
     with gzip.open(path, 'rt', encoding='utf8', newline='') as f:
         reader = csv.DictReader(f, delimiter='\t')
         require(reader.fieldnames == list(fields), 'Invalid schema: ' + str(path))
@@ -48,20 +53,24 @@ def rows(path, fields):
 
 
 def overlap(pos, start, end, scope):
+    # Check bond endpoints only at boundaries; otherwise check inclusive interval overlap
     return pos in (start, end) if scope == 'NATIVE_BOND_ENDPOINTS' else start <= pos <= end
 
 
 def candidate_key(r):
+    # Build a compact summary key for candidate interval categories
     return ':'.join((r['source'], r['evidence_tier'], r['category']))
 
 
 def ids(group):
+    # Extract InterPro and Pfam identifiers from a native group string if present
     ipr = re.fullmatch(r'InterPro:(IPR\d+)', group)
     pfam = re.fullmatch(r'Signature:PFAM:(PF\d+(?:\.\d+)?)', group, re.I)
     return (ipr.group(1) if ipr else None, pfam.group(1) if pfam else None)
 
 
 def provenance(r, sources):
+    # Package source, accession, coordinates, and release info for one hit
     return dict(source=r['source'], native_accession=r['native_accession'],
                 sequence_sha256=r['sequence_sha256'], native_locator=r['native_locator'],
                 source_release=sources.get(r['source']), evidence_tier=r['evidence_tier'],
@@ -76,6 +85,7 @@ def tags(hits, releases):
         key = (r['source'], r['native_group'], r['group_name'], r['category'], start, end,
                r['scope'], r['evidence_tier'])
         if key not in by_tag:
+            # Parse external IDs and check whether group_name just repeats an ID or code
             ipr, pfam = ids(r['native_group'])
             name = r['group_name'].strip()
             # IDs and generic feature labels are not invented full names.
@@ -94,6 +104,7 @@ def tags(hits, releases):
                                annotation_type='FUNCTIONAL_FEATURE' if r['category'] in FUNCTIONAL else 'REGION_FEATURE',
                                verification='VERIFIED_NATIVE' if r['scope'] in VERIFIED else 'PROVISIONAL',
                                provenance=[])
+        # Deduplicate provenance entries per tag
         p = provenance(r, releases)
         if p not in by_tag[key]['provenance']:
             by_tag[key]['provenance'].append(p)
@@ -101,6 +112,7 @@ def tags(hits, releases):
     # Strict spatial containment is not a database parent-child or functional assertion.
     for i, t in enumerate(result):
         t['tag_id'] = f'T{i+1}'
+    # Record which other tags strictly enclose each tag within the same verification tier
     for t in result:
         t['spatially_contained_in'] = [p['tag_id'] for p in result if
             p['verification'] == t['verification'] and
@@ -113,6 +125,7 @@ def tags(hits, releases):
 class RegionAtlas:
     """Locally cached data. The caller supplies the independently trusted manifest hash."""
     def __init__(self, root, manifest_sha256):
+        # Verify the manifest, load source releases, and index regional benchmark rows
         self.root = Path(root).resolve()
         manifest = self.root / 'manifest.json'
         require(sha(manifest) == manifest_sha256, 'Region Atlas manifest checksum mismatch')
@@ -125,6 +138,7 @@ class RegionAtlas:
             self.metrics_by_category[r['mode'], r['region']].append(r)
 
     def file(self, name):
+        # Ensure the file stays inside root, exists, and matches manifest size and hash
         p = self.root / name
         entry = self.manifest['files'][name]
         require(p.resolve().is_relative_to(self.root) and p.is_file() and
@@ -136,11 +150,13 @@ class RegionAtlas:
         """contexts: protein_version, protein_sha256, protein_position, wt; scores not used."""
         require(mode in (None, 'ANY_SCORE', 'ALL12'), 'Unrecognized benchmark mode')
         answer = [None] * len(contexts)
+        # Group requested contexts by their protein hash bucket
         requests = defaultdict(list)
         for i, c in enumerate(contexts):
             h = c['protein_sha256']
             requests[bucket(h)].append((i, c))
         for b, batch in requests.items():
+            # Load protein sequence and native accession mappings for requested proteins
             wanted = {(c['protein_version'], c['protein_sha256']) for _, c in batch}
             mappings = {}
             for r in rows(self.file(f'proteins/{b}.tsv.gz'), BRIDGE_FIELDS):
@@ -162,6 +178,7 @@ class RegionAtlas:
                 require(1 <= pos <= len(seq) and seq[pos-1] == c['wt'], 'Protein reference residue mismatch')
                 for accession in accessions:
                     positions[accession, k[1]].add(pos)
+            # Collect overlapping intervals and track which sources had any intervals
             intervals = defaultdict(list)
             available_sources = defaultdict(set)
             for r in rows(self.file(f'intervals/{b}.tsv.gz'), INTERVAL_FIELDS):
@@ -173,6 +190,7 @@ class RegionAtlas:
                 for pos in positions[key]:
                     if overlap(pos, start, end, r['scope']):
                         intervals[key, pos].append(r)
+            # Build the final annotation record for each context in the bucket
             for i, c in batch:
                 k = c['protein_version'], c['protein_sha256']
                 base = dict(annotation_status='NO_EXACT_PROTEIN_BRIDGE', tags=[], verified_categories=[],
@@ -200,6 +218,7 @@ class RegionAtlas:
                             source_status={s:'POSITION_OVERLAP' if s in hit_sources else
                                 'MATCHED_INTERVALS_NO_POSITION_OVERLAP' if s in available else
                                 'NO_MATCHED_NATIVE_INTERVALS' for s in SOURCES})
+                # Attach cohort-level regional benchmarks when a benchmark mode is requested
                 if mode:
                     base['regional_benchmarks'] = [dict(r, predictor='MVaPRed',
                         experiment=self.manifest['benchmark_model']['experiment'],

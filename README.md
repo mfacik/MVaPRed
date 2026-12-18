@@ -43,7 +43,7 @@ MVaPRed supports individual genomic variants, dbSNP identifiers, and batch queri
 python mvapred.py --assembly GRCh38 --rsid rs63750264
 
 # Query by genomic coordinates
-python mvapred.py --assembly GRCh38 --variant chr21:25891784:C:T
+python mvapred.py --assembly GRCh38 --variant chr21:25891784:C:A
 
 # Batch variant analysis
 python mvapred.py --assembly GRCh38 --vcf variants.vcf

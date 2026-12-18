@@ -10,14 +10,17 @@ from .score_scale import display_fields
 from .model_names import model_name, evidence_name
 from .report_regions import compact_regions, compact_metrics, region_text, metric_name, metrics_text
 
+# Transcript, protein, and substitution fields copied from each context
 IDENTITY = ('gene', 'gene_id', 'hgnc', 'role', 'refseq_transcript', 'refseq_protein',
             'ensembl_transcript', 'ensembl_protein', 'strand', 'exon', 'cds_offset_0based',
             'wt_codon', 'alt_codon', 'change', 'consequence')
+# Short labels for CSV/text display of model classifications
 LABELS = {k: 'P/LP' for k in ('P_LP_LIKE', 'LP_P')}
 LABELS.update({k: 'B/LB' for k in ('B_LB_LIKE', 'B_LB')})
 
 
 def columns(features):
+    # Fixed CSV column order followed by dynamic feature score columns
     return ('rsid', 'chromosome', 'position_1based', 'ref', 'alt', 'gene', 'gene_id',
             'change', 'protein_position', 'role', 'refseq_transcript', 'refseq_protein',
             'ensembl_transcript', 'ensembl_protein', 'exon', 'consequence',
@@ -28,6 +31,7 @@ def columns(features):
 
 
 def flat_rows(record, features):
+    # Build base record metadata (variant key, rsID, provenance hashes)
     key = record.get('query', [None] * 4)
     data = record.get('data_access', {})
     base = dict(zip(('chromosome', 'position_1based', 'ref', 'alt'), key))
@@ -58,6 +62,7 @@ def flat_rows(record, features):
         row['region_annotation_status'] = ctx.get('region_annotation_status')
         if ctx.get('consequence') == 'missense' and not row['region_annotation_status']:
             row['region_annotation_status'] = 'REGION_METADATA_UNAVAILABLE'
+        # Summarize regions and cohort benchmarks for flat export and text reuse checks
         regions = compact_regions(ctx)
         metrics = compact_metrics(ctx, regions)
         row['region_annotations'] = ' ; '.join(region_text(t) for t in regions)
@@ -72,6 +77,7 @@ def flat_rows(record, features):
         row['_coarse_region_groups'] = ctx.get('region_groups', [])
         row['_provisional_count'] = sum(t['verification'] == 'PROVISIONAL'
                                         for t in ctx.get('region_tags', []))
+        # Fill per-feature scores and mark missing missense scores explicitly
         scores = ctx.get('scores', {})
         for f in features:
             row[f] = scores.get(f, {}).get('score')
@@ -88,6 +94,7 @@ def csv_value(value):
 
 
 def display(value):
+    # Format values safely for plain-text report lines
     if value is None:
         return '-'
     if isinstance(value, float):
@@ -97,6 +104,7 @@ def display(value):
 
 
 def write_text(out, record, rows, features, seen):
+    # Write header and status lines for one variant record
     first = rows[0]
     key = ':'.join(str(x) for x in record['query']) if 'query' in record else display(first['input'])
     out.write('\n' + '=' * 78 + '\n')
@@ -105,6 +113,7 @@ def write_text(out, record, rows, features, seen):
         out.write(f"Status: {display(first['query_status'])}\n")
     if first['reason']:
         out.write(f"Reason: {display(first['reason'])}\n")
+    # Write per-context scores, evidence flags, and regional summaries
     for row in rows:
         if row['consequence'] is None:
             continue
@@ -169,6 +178,7 @@ def write_text(out, record, rows, features, seen):
 
 def write_reports(records, features, parent):
     """Publish a unique complete run directory only after all exports succeed."""
+    # Create a timestamped temporary directory so partial runs do not pollute parent
     parent = Path(parent)
     parent.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')
@@ -176,6 +186,7 @@ def write_reports(records, features, parent):
     final = tmp.with_name('run_' + tmp.name[len('.partial-'):])
     counts = dict(queries=0, missense_contexts=0, scored_contexts=0, csv_rows=0)
     try:
+        # Write JSONL, semicolon-delimited CSV, and summary text in one pass
         with (tmp/'results.jsonl').open('w', encoding='utf-8', newline='\n') as raw, \
              (tmp/'results.csv').open('w', encoding='utf-8-sig', newline='') as tab, \
              (tmp/'summary.txt').open('w', encoding='utf-8', newline='\n') as txt:
@@ -194,8 +205,10 @@ def write_reports(records, features, parent):
                 counts['queries'] += 1
                 write_text(txt, rec, rows, features, seen)
             txt.write('\n' + '=' * 78 + '\nRun totals: ' + ', '.join(f'{k}={v}' for k,v in counts.items()) + '\n')
+        # Promote the temporary folder to its final run_ name only on success
         tmp.rename(final)
     except BaseException:
+        # Remove incomplete outputs before re-raising
         shutil.rmtree(tmp, ignore_errors=True)
         raise
     return final, counts

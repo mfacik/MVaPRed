@@ -297,7 +297,6 @@ Different validated MANE transcript consequences of the same genomic allele are 
 | dbSNP | Build 157; GRCh38.p14 | Genomic variant identifiers and allele mappings | [Sherry et al., 2001](https://doi.org/10.1093/nar/29.1.308) | [NCBI dbSNP FTP](https://ftp.ncbi.nlm.nih.gov/snp/) |
 | dbNSFP | v5.4a; GRCh38 | Precomputed missense SNVs, functional annotations and PROVEAN scores | [Liu et al., 2020](https://doi.org/10.1186/s13073-020-00803-9) | [dbNSFP releases](https://www.dbnsfp.org/releases/) |
 | ClinGen | December 2026 acquisition; release unpinned | Curated clinical interpretation evidence | [Rehm et al., 2015](https://doi.org/10.1056/NEJMsr1406261) | [ClinGen](https://clinicalgenome.org/) |
-| BRCA Exchange | December 2026 acquisition; release unpinned | BRCA1 and BRCA2 variant interpretation evidence | [Cline et al., 2018](https://pubmed.ncbi.nlm.nih.gov/30586411/) | [BRCA Exchange](https://brcaexchange.org/) |
 | UniProt Humsavar | December 2026 acquisition; release unpinned | Curated human protein variants and disease associations | [UniProt Consortium, 2025](https://doi.org/10.1093/nar/gkae1010) | [UniProt Humsavar](https://www.uniprot.org/docs/humsavar) |
 | MaveDB | 2026-06-24 dump | Multiplexed functional variant assay scores | [MaveDB 2024 update](https://doi.org/10.1186/s13059-025-03476-y) | [Zenodo record 20840937](https://zenodo.org/records/20840937) |
 | ProteinGym | v1.3 | Deep mutational scanning and clinical substitution benchmarks | [Notin et al., 2023](https://doi.org/10.52202/075280-2810) | [ProteinGym](https://proteingym.org/) |

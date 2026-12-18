@@ -1,4 +1,4 @@
-# MVaPRed
+# MVaPRed - Missense Variant Predictor
 
 ![MVaPRed Workflow](docs/benchmark/figures/MVaPRed_Workflow.jpeg)
 

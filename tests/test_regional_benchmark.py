@@ -14,6 +14,7 @@ class RegionalBenchmarkTests(unittest.TestCase):
             mode='ANY_SCORE', available_features=4, threshold=0.3216067396538987))
         self.assertEqual(len(rows), 4)
         self.assertTrue(all(r['mode'] == 'ANY_PARTIAL' for r in rows))
+        self.assertTrue(all(r['benchmark_subset_name'] == 'Flexible-Score Model (partial scores)' for r in rows))
         self.assertEqual(len(native_metrics()), 511)
 
     def test_verified_ligand_and_overlapping_groups(self):

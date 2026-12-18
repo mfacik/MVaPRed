@@ -19,6 +19,7 @@ from .rasp_portable_v1 import PortableLookup
 from .hpc import resource_guard
 from .reporting import write_reports
 from .score_scale import display_fields
+from .model_names import CLI_MODES, cli_mode, model_name
 
 REPO = 'mfacik/MVaPRED_datasets'
 BASE = 'be1c3c8be45e92708363769fb78b046abf0dfca9'
@@ -182,8 +183,8 @@ def main(argv=None):
     ap.add_argument('--benchmark-info', action='store_true', help='Print validated clinical-model cohort metrics (no data retrieval)')
     backend = ap.add_mutually_exclusive_group()
     backend.add_argument('--clinical-release', type=Path, help='Use an extracted verified clinical panel instead of downloading its shards')
-    backend.add_argument('--legacy', action='store_true', help='Explicitly use the original broad-coverage pinned model and data')
-    ap.add_argument('--model-mode', choices=['ANY_SCORE', 'ALL12'], help='Clinical panel model (default: ANY_SCORE)')
+    backend.add_argument('--legacy', action='store_true', help='Select the Original Reference Model and its pinned data')
+    ap.add_argument('--model-mode', type=cli_mode, choices=tuple(CLI_MODES), help='flexible: Flexible-Score Model (default); complete: Complete-Score Model')
     regions = ap.add_mutually_exclusive_group()
     regions.add_argument('--region-atlas', type=Path, help='Use the extracted checksum-verified Region Atlas locally')
     regions.add_argument('--no-regions', action='store_true', help='Skip detailed region retrieval (scores unchanged)')
@@ -204,6 +205,8 @@ def main(argv=None):
         ap.error('--assembly and one variant input are required')
     if a.model_mode and a.legacy:
         ap.error('--model-mode is only for the clinical model')
+    # Translate the public option once, before accessing pinned models or metrics.
+    selected_mode = CLI_MODES[a.model_mode or 'flexible']
     if a.clinical_release:
         a.clinical_release = a.clinical_release.resolve()
     if a.region_atlas: a.region_atlas = a.region_atlas.resolve()
@@ -241,11 +244,11 @@ def main(argv=None):
             # Never silently substitute scores from the original remote release.
             from .clinical_panel import ClinicalPanel
             if a.clinical_release:
-                panel = ClinicalPanel(a.clinical_release, a.model_mode or 'ANY_SCORE')
+                panel = ClinicalPanel(a.clinical_release, selected_mode)
             else:
                 from .clinical_remote import ClinicalRemote
                 remote = ClinicalRemote(CACHE, a.offline, token, budget)
-                panel = ClinicalPanel(remote.root, a.model_mode or 'ANY_SCORE', remote)
+                panel = ClinicalPanel(remote.root, selected_mode, remote)
             matches = panel.query_many(k for k, _ in raw)
             batch = []
             for k, rs in raw:
@@ -253,7 +256,7 @@ def main(argv=None):
                 if rs:
                     out['rsid_resolution'] = {name:v for name,v in rs.items() if name!='variants'}
                 batch.append(out)
-            yield from annotate(batch, a.model_mode or 'ANY_SCORE')
+            yield from annotate(batch, selected_mode)
             return
         batch = []
         with Client(token, a.offline, budget) as e:
@@ -265,6 +268,7 @@ def main(argv=None):
                     if model:
                         model['classification'] = {'P_LP_LIKE':'LP_P','B_LB_LIKE':'B_LB'}.get(model.get('classification'))
                         model['mode'] = 'LEGACY'
+                        model['model_name'] = model_name('LEGACY')
                         model.update(display_fields(model))
                 if rs:out['rsid_resolution']={k:v for k,v in rs.items() if k!='variants'}
                 batch.append(out)

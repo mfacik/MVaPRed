@@ -43,7 +43,7 @@ class ScoreContext:
         z = (z - pp['mean']) / pp['scale']
 
         # The first coefficient is the intercept; the remaining values are
-        # the standardized scores and, for ANY_SCORE, missingness indicators.
+        # the standardized scores and, for the Flexible-Score Model, missingness indicators.
         weights = np.asarray(self.model.get('coefficients', self.model.get('ridge_coefficients')))
         raw = np.clip(expit(np.column_stack((np.ones(len(z)), z)) @ weights),
                       1e-8, 1 - 1e-8)

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="975" height="210" viewBox="0 0 975 210">
 <rect width="100%" height="100%" fill="#fff"/>
 <g font-family="Arial,sans-serif" font-size="12" fill="#213447">
-<text x="16" y="24" font-size="17" font-weight="bold">Named binding site or domain — ANY_SCORE / A_EXPANDED_B_GROUP_DISJOINT</text>
+<text x="16" y="24" font-size="17" font-weight="bold">Named binding site or domain — FSM / A_EXPANDED_B_GROUP_DISJOINT</text>
 <rect x="16" y="39" width="12" height="9" fill="#167D9C"/><text x="34" y="48">Sensitivity</text>
 <rect x="126" y="39" width="12" height="9" fill="#D58A39"/><text x="144" y="48">Specificity</text>
 <text x="796" y="48">N / AUROC</text>

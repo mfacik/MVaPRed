@@ -9,6 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .region_taxonomy import FAMILY, DOMAIN, named
+from .model_names import model_name
 
 ASSETS = Path(__file__).resolve().parents[2] / 'models' / 'clinical'
 METRICS_SHA = '9c3a057f529d0d519a5fb7d60425eebf19bd010cd1e19d11befa66c5056f9316'
@@ -123,7 +124,8 @@ def metrics_for(keys, model):
     for key in sorted(keys):
         for raw in index.get((subset, key), []):
             entry = dict(raw)
-            entry.update(predictor='MVaPRed', model_mode=mode, primary_job=extended_metrics()['primary_job'],
+            entry.update(predictor='MVaPRed', model_mode=mode, model_name=model_name(mode),
+                         benchmark_subset_name=model_name(subset), primary_job=extended_metrics()['primary_job'],
                          granularity=key.split(':', 1)[0], low_support=raw['support'] != 'REPORTABLE',
                          scope='Cohort-level performance; overlapping strata; not individual confidence')
             if 'threshold' in entry and entry['threshold'] != model['threshold']:
@@ -131,7 +133,7 @@ def metrics_for(keys, model):
             # Small strata remain visible by denominator, not as reliable performance.
             if entry['low_support']:
                 keep = ('mode','cohort','region','n','positive','negative','groups','support',
-                        'predictor','model_mode','primary_job','granularity','low_support','scope')
+                        'predictor','model_mode','model_name','benchmark_subset_name','primary_job','granularity','low_support','scope')
                 entry = {k: entry[k] for k in keep if k in entry}
             rows.append(entry)
     return rows

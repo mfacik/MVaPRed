@@ -152,9 +152,9 @@ class ClinicalPanelTests(unittest.TestCase):
             self.assertEqual(row['GEMME'], 'Missing')
             self.assertEqual(row['protein_position'], '42')
             self.assertEqual(row['region_annotation_status'], 'VERIFIED_NATIVE_OVERLAP')
-            self.assertIn('DISORDER', row['region_candidate_groups'])
-            self.assertIn('NO_MATCHED_NATIVE_INTERVALS', row['region_source_status'])
-            self.assertIn('Provisional region candidates (not confirmed)', (folder/'summary.txt').read_text())
+            self.assertNotIn('region_candidate_groups', row)
+            self.assertNotIn('region_source_status', row)
+            self.assertIn('Panel region categories: DOMAIN', (folder/'summary.txt').read_text())
 
     def test_region_no_overlap_and_provisional(self):
         cp = panel.ClinicalPanel(self.root)

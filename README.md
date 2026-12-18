@@ -76,8 +76,8 @@ Each successful analysis creates a unique directory under `results/` containing 
 
 | File | Description |
 |---|---|
-| `summary.txt` | Human-readable variant analysis report |
-| `results.csv` | Structured, semicolon-separated results with UTF-8 BOM encoding |
+| `summary.txt` | Compact variant report with verified position-specific features and relevant regional metrics |
+| `results.csv` | Compact semicolon-separated table (UTF-8 BOM); detailed provenance remains in JSONL |
 | `results.jsonl` | Machine-readable results containing original numerical values, technical status information, and detailed provenance |
 
 ### Reported Information
@@ -132,11 +132,8 @@ Selected lines from the actual generated report:
 Variant: 11:193112:C:T | rsID: -
 ENSG00000188076.3 | R5C | MANE Select
 MVaPRed score: 0.00060660665 | Threshold: 0.32160674
-Available scores: 11/12
-Model mode: ANY_SCORE | Research evidence: Benign Moderate
-Likelihood ratio: 0.0068267606 | 95% interval: [5.406672133663115e-05, 0.04337623571910457] | Support: 1432
-Binary benchmark prediction: B/LB (binary group) (not a clinical class)
-Research interpretation: SUPPORTS_BINARY_GROUP
+Prediction: B/LB | Model: ANY_SCORE | Scores: 11/12
+Evidence: Benign Moderate | LR: 0.0068267606
 ```
 
 This example demonstrates output format and missing-score handling, not
@@ -319,7 +316,7 @@ annotations remain separate from verified native overlaps; absence of an
 overlap is not proof of biological absence.
 
 Detailed annotations are enabled by default in both clinical and legacy
-modes. Only the required protein-hash shards are retrieved and cached.
+modes. Only the required protein-hash shards are retrieved and cached. While reading a shard, only intervals overlapping queried residue positions are retained. The full protein sequence is used for identity verification, not to report every feature.
 The previous Atlas categories and source statuses were reproduced at 161,285
 clinical protein positions with zero mismatches. Regional benchmark results
 attached to scored clinical contexts describe verified exact categories,
@@ -329,7 +326,7 @@ ANY_SCORE contexts receive the aggregate ANY_SCORE metrics. These are cohort
 statistics, not individual confidence. Native ligand qualifiers are included
 only when the separately prepared clinical supplement is installed and an exact
 native locator matches; that supplement is not bundled in this repository.
-Regional benchmark statistics are not assigned to the legacy model or unscored contexts. Region annotations do not change any model input,
+Regional benchmark statistics are not assigned to the legacy model or unscored contexts. The compact TXT/CSV views use the expanded temporal C cohort and omit unsupported strata; full matched evidence and benchmark rows remain in JSONL. Shared protein-position annotations are printed once in TXT. Region annotations do not change any model input,
 parameter, score or threshold.
 
 Use `--region-atlas` for a locally extracted Atlas, `--no-regions` to skip

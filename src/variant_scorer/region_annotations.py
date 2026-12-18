@@ -150,12 +150,29 @@ class RegionAtlas:
                     require(hashlib.sha256(r['sequence'].encode('ascii')).hexdigest() == k[1],
                             'Protein sequence hash mismatch')
                     mappings[k] = r['sequence'], json.loads(r['native_accessions_json'])
-            native_keys = {(a, h) for (_, h), (_, aa) in mappings.items() for a in aa}
+            # The published files are hash buckets. Read each required bucket
+            # once and retain only intervals hitting requested residues.
+            positions = defaultdict(set)
+            for _, c in batch:
+                k = c['protein_version'], c['protein_sha256']
+                if k not in mappings:
+                    continue
+                seq, accessions = mappings[k]
+                pos = int(c['protein_position'])
+                require(1 <= pos <= len(seq) and seq[pos-1] == c['wt'], 'Protein reference residue mismatch')
+                for accession in accessions:
+                    positions[accession, k[1]].add(pos)
             intervals = defaultdict(list)
+            available_sources = defaultdict(set)
             for r in rows(self.file(f'intervals/{b}.tsv.gz'), INTERVAL_FIELDS):
                 key = r['native_accession'], r['sequence_sha256']
-                if key in native_keys:
-                    intervals[key].append(r)
+                if key not in positions:
+                    continue
+                available_sources[key].add(r['source'])
+                start, end = int(r['start1']), int(r['end1'])
+                for pos in positions[key]:
+                    if overlap(pos, start, end, r['scope']):
+                        intervals[key, pos].append(r)
             for i, c in batch:
                 k = c['protein_version'], c['protein_sha256']
                 base = dict(annotation_status='NO_EXACT_PROTEIN_BRIDGE', tags=[], verified_categories=[],
@@ -169,11 +186,10 @@ class RegionAtlas:
                 require(1 <= pos <= len(seq) and seq[pos-1] == c['wt'], 'Protein reference residue mismatch')
                 available, hit_sources, hit = set(), set(), []
                 for a in accessions:
-                    for r in intervals[a, k[1]]:
-                        available.add(r['source'])
-                        if overlap(pos, int(r['start1']), int(r['end1']), r['scope']):
-                            hit.append(r)
-                            hit_sources.add(r['source'])
+                    available.update(available_sources[a, k[1]])
+                    for r in intervals[(a, k[1]), pos]:
+                        hit.append(r)
+                        hit_sources.add(r['source'])
                 verified = sorted({r['category'] for r in hit if r['scope'] in VERIFIED})
                 candidate = sorted({candidate_key(r) for r in hit if r['scope'] in CANDIDATES})
                 base.update(tags=tags(hit, self.releases), verified_categories=verified,

@@ -76,7 +76,7 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(rows[0]['PROVEAN'], 'Missing')
             self.assertNotIn('RaSP_status', rows[0])
             self.assertNotIn('warning', rows[0])
-            self.assertEqual(rows[0]['classification'], 'B/LB (binary group)')
+            self.assertEqual(rows[0]['classification'], 'B/LB')
 
             # Ensure internal/research status tags are filtered out of summary.txt while key details remain
             text = (folder / 'summary.txt').read_text(encoding='utf-8')

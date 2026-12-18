@@ -105,12 +105,14 @@ class RegionIntegrationTests(unittest.TestCase):
         self.assertTrue(all('auroc' not in m for m in c['regional_benchmarks'] if m['low_support']))
         self.assertEqual(b['data_access']['region_atlas_revision'],rr.REVISION)
         text=(reports[-1]/'summary.txt').read_text()
-        for t in ('Water transporter','PF00111','BINDING_SITE','TRANSMEMBRANE','PROVISIONAL','AUROC','cohort-level'):
+        for t in ('Water transporter','PF00111','Binding site','Transmembrane','Additional unverified overlaps','AUROC','Expanded temporal C cohort'):
             self.assertIn(t,text)
         with (reports[-1]/'results.csv').open(encoding='utf-8-sig') as f:
             row=next(csv.DictReader(f,delimiter=';'))
-        self.assertEqual(len(json.loads(row['region_tags'])),5)
-        self.assertEqual(row['region_atlas_manifest_sha256'],self.pin['sha256'])
+        self.assertIn('PF00111', row['region_annotations'])
+        self.assertNotIn('region_tags', row)
+        self.assertNotIn('region_source_status', row)
+        self.assertNotIn('PROVISIONAL', text)
         shard=ra.bucket(self.context['protein_sha256'])
         bad=Path(self.cache)/'region_atlas'/rr.REVISION/f'intervals/{shard}.tsv.gz'
         with bad.open('ab') as f:

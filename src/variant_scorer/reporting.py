@@ -6,28 +6,23 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from .report_regions import compact_regions, compact_metrics, region_text, metric_name, metrics_text
+
 IDENTITY = ('gene', 'gene_id', 'hgnc', 'role', 'refseq_transcript', 'refseq_protein',
             'ensembl_transcript', 'ensembl_protein', 'strand', 'exon', 'cds_offset_0based',
             'wt_codon', 'alt_codon', 'change', 'consequence')
-LABELS = {k: 'P/LP (binary group)' for k in ('P_LP_LIKE', 'LP_P')}
-LABELS.update({k: 'B/LB (binary group)' for k in ('B_LB_LIKE', 'B_LB')})
+LABELS = {k: 'P/LP' for k in ('P_LP_LIKE', 'LP_P')}
+LABELS.update({k: 'B/LB' for k in ('B_LB_LIKE', 'B_LB')})
 
 
 def columns(features):
-    lead = ('rsid', 'chromosome', 'position_1based', 'ref', 'alt', 'gene', 'change',
-            'model_score', 'classification', 'threshold', 'available_features',
-            'model_mode', 'evidence', 'evidence_lr', 'evidence_lr_ci95', 'evidence_interval',
-            'evidence_support_count', 'evidence_support_groups', 'evidence_extrapolation', 'evidence_interpretation', 'region_annotation_status', 'region_groups',
-            'region_candidate_groups', 'region_source_status', 'region_detail_status',
-            'region_tags', 'region_benchmark_groups', 'region_benchmark_status', 'regional_benchmarks', 'region_panel_comparison',
-            'region_panel_summary', 'region_atlas_revision', 'region_atlas_manifest_sha256',
-            'regional_metrics_sha256', 'native_domain_metrics_sha256', 'ligand_supplement_sha256',
-            'missing_features', 'query_status', 'consequence',
-            'role', 'refseq_transcript', 'refseq_protein')
-    return (*lead, *features,
-            *(f for f in IDENTITY if f not in lead), 'input', 'reason',
-            'base_revision', 'extension_revision', 'model_sha256', 'source_job',
-            'protein_position', 'mane_crossrefs', 'uniprot_crossrefs', 'clinical_revision', 'adaptive_profile_sha256')
+    return ('rsid', 'chromosome', 'position_1based', 'ref', 'alt', 'gene', 'gene_id',
+            'change', 'protein_position', 'role', 'refseq_transcript', 'refseq_protein',
+            'ensembl_transcript', 'ensembl_protein', 'exon', 'consequence',
+            'model_score', 'classification', 'model_mode', 'threshold', 'available_features',
+            'missing_features', 'evidence', 'evidence_lr', 'evidence_lr_ci95',
+            'evidence_extrapolation', *features, 'region_annotation_status',
+            'region_annotations', 'regional_benchmark_cohort', 'regional_benchmark_mode', 'regional_benchmarks', 'query_status', 'input', 'reason')
 
 
 def flat_rows(record, features):
@@ -59,11 +54,20 @@ def flat_rows(record, features):
         row['region_annotation_status'] = ctx.get('region_annotation_status')
         if ctx.get('consequence') == 'missense' and not row['region_annotation_status']:
             row['region_annotation_status'] = 'REGION_METADATA_UNAVAILABLE'
-        for k in ('region_detail_status', 'region_benchmark_status', 'region_panel_comparison'):
-            row[k] = ctx.get(k)
-        for k in ('region_groups', 'region_candidate_groups', 'region_source_status', 'mane_crossrefs', 'uniprot_crossrefs',
-                  'region_tags', 'region_benchmark_groups', 'regional_benchmarks', 'region_panel_summary'):
-            row[k] = json.dumps(ctx[k], ensure_ascii=False) if k in ctx else None
+        regions = compact_regions(ctx)
+        metrics = compact_metrics(ctx, regions)
+        row['region_annotations'] = ' ; '.join(region_text(t) for t in regions)
+        row['regional_benchmarks'] = metrics_text(metrics)
+        row['regional_benchmark_cohort'] = 'Expanded temporal C' if metrics else None
+        row['regional_benchmark_mode'] = metrics[0]['mode'] if metrics else None
+        row['_regions'] = regions
+        row['_metrics'] = metrics
+        row['_region_status'] = ctx.get('region_detail_status', ctx.get('region_annotation_status'))
+        row['_protein_identity'] = (ctx.get('ensembl_protein'), ctx.get('protein_sha256'),
+                                    ctx.get('protein_position'))
+        row['_coarse_region_groups'] = ctx.get('region_groups', [])
+        row['_provisional_count'] = sum(t['verification'] == 'PROVISIONAL'
+                                        for t in ctx.get('region_tags', []))
         scores = ctx.get('scores', {})
         for f in features:
             row[f] = scores.get(f, {}).get('score')
@@ -88,7 +92,7 @@ def display(value):
     return str(value).replace('\r', r'\r').replace('\n', r'\n').replace('\t', r'\t')
 
 
-def write_text(out, record, rows, features):
+def write_text(out, record, rows, features, seen):
     first = rows[0]
     key = ':'.join(str(x) for x in record['query']) if 'query' in record else display(first['input'])
     out.write('\n' + '=' * 78 + '\n')
@@ -101,90 +105,61 @@ def write_text(out, record, rows, features):
         if row['consequence'] is None:
             continue
         out.write(f"\n{display(row['gene'] or row['gene_id'])} | {display(row['change'])} | {display(row['role'])}\n")
-        out.write(f"Transcript: {display(row['refseq_transcript'])} | Protein: {display(row['refseq_protein'])} | Exon: {display(row['exon'])}\n")
-        out.write(f"Codon: {display(row['wt_codon'])} -> {display(row['alt_codon'])} | Consequence: {display(row['consequence'])}\n")
+        out.write(f"Transcript: {display(row['refseq_transcript'])} | Protein: {display(row['refseq_protein'] or row['ensembl_protein'])} | Exon: {display(row['exon'])}\n")
+        if row['wt_codon'] or row['alt_codon']:
+            out.write(f"Codon: {display(row['wt_codon'])} -> {display(row['alt_codon'])}\n")
         if row['model_status'] is None:
+            out.write(f"Consequence: {display(row['consequence'])}\n")
             continue
         out.write(f"MVaPRed score: {display(row['model_score'])} | Threshold: {display(row['threshold'])}\n")
-        out.write(f"Available scores: {display(row['available_features'])}/{len(features)}\n")
-        if row['model_mode'] and row['model_mode'] != 'LEGACY':
-            evidence = row['evidence'] or 'NOT_EVALUATED'
-            out.write(f"Model mode: {display(row['model_mode'])} | Research evidence: {evidence.replace('_', ' ').title()}\n")
-            out.write(f"Likelihood ratio: {display(row['evidence_lr'])} | 95% interval: {display(row['evidence_lr_ci95'])} | Support: {display(row['evidence_support_count'])}\n")
-        out.write(f"Binary benchmark prediction: {display(row['classification'])} (not a clinical class)\n")
-        if row['evidence_interpretation']:
-            out.write(f"Research interpretation: {display(row['evidence_interpretation'])}\n")
-        if row['model_mode'] == 'LEGACY':
-            out.write('Model mode: LEGACY (original pinned model)\n')
+        out.write(f"Prediction: {display(row['classification'])} | Model: {display(row['model_mode'])} | Scores: {display(row['available_features'])}/{len(features)}\n")
+        if row['evidence'] and row['model_mode'] != 'LEGACY':
+            evidence = row['evidence'].replace('_', ' ').title()
+            out.write(f"Evidence: {evidence} | LR: {display(row['evidence_lr'])}\n")
+            if row['evidence_interpretation'] == 'BINARY_AND_EVIDENCE_DISAGREE':
+                out.write('Evidence and prediction disagree.\n')
         if row['evidence_extrapolation']:
-            out.write('Evidence note: pooled interval; score outside the observed B calibration range.\n')
-        out.write(f"Region annotation status: {display(row['region_annotation_status'])}\n")
-        if row['region_groups'] not in (None, '[]'):
-            out.write(f"Verified region categories: {display(row['region_groups'])}\n")
-        else:
-            out.write('Verified region categories: No verified overlap reported (not biological absence).\n')
-        if row['region_candidate_groups'] not in (None, '[]'):
-            out.write(f"Provisional region candidates (not confirmed): {display(row['region_candidate_groups'])}\n")
-        if row['region_source_status'] not in (None, '{}'):
-            out.write(f"Region source status: {display(row['region_source_status'])}\n")
-        if row['region_detail_status']:
-            out.write(f"Detailed region status: {display(row['region_detail_status'])}\n")
-        if row['region_tags']:
-            tags = json.loads(row['region_tags'])
-            if tags:
-                out.write('\nREGIONAL AND FUNCTIONAL ANNOTATIONS\n')
-                for tag in tags:
-                    name = tag['name'] or tag['native_name'] or tag['native_group']
-                    ids = ', '.join(x for x in (tag['interpro_id'], tag['pfam_id'], tag['signature_id']) if x)
-                    interval = f"{tag['start1']}-{tag['end1']}" if tag['start1'] != tag['end1'] else str(tag['start1'])
-                    out.write(f"  {display(tag['tag_id'])} | {display(tag['category'])}: {display(name)} | aa {interval} | {display(tag['verification'])}\n")
-                    if tag['name_status'] == 'NOT_PROVIDED':
-                        out.write('    Full name not supplied by source.\n')
-                    if ids:
-                        out.write(f"    IDs: {display(ids)}\n")
-                    out.write(f"    Position relationship: {display(tag['relationship'])}\n")
-                    if tag.get('named_features'):
-                        out.write('    Named features: ' + ', '.join(tag['named_features']) + '\n')
-                    for ligand in tag.get('ligand_annotations', []):
-                        out.write('    Native ligand: ' + display(', '.join(ligand['ligands'])) +
-                                  ' | IDs: ' + display(', '.join(ligand['ligand_ids'])) +
-                                  ' | Locator: ' + display(ligand['native_locator']) + '\n')
-                    if tag.get('ligand_status') and not tag.get('ligand_annotations'):
-                        out.write('    Ligand qualification: ' + tag['ligand_status'] + '\n')
-                    if tag['spatially_contained_in']:
-                        out.write(f"    Spatially contained in: {', '.join(tag['spatially_contained_in'])}\n")
-                    for source in tag['provenance']:
-                        out.write(f"    Source: {display(source['source'])} | {display(source['native_accession'])} | {display(source['evidence_tier'])} | Release: {display(source['source_release'] or 'not recorded')}\n")
-                out.write('Region membership does not establish the function of an individual residue.\n')
-        if row['region_panel_comparison'] == 'DIFFERENT_OR_ADDITIONAL_ATLAS_METADATA':
-            out.write('Region note: exact Atlas lookup differs from or adds to the original panel summary; original metadata retained in JSONL/CSV.\n')
-        if row['region_benchmark_status']:
-            out.write(f"Regional benchmark status: {display(row['region_benchmark_status'])}\n")
-        if row['regional_benchmarks']:
-            metrics = json.loads(row['regional_benchmarks'])
-            if metrics:
-                out.write('\nREGIONAL BENCHMARKS (cohort-level, not individual confidence)\n')
-                for b in metrics:
-                    out.write(f"  {display(b['region'])} | {display(b['mode'])} | {display(b['cohort'])} | n={b['n']} (positive={b['positive']}, negative={b['negative']})\n")
-                    if b['low_support']:
-                        out.write('    Insufficient class support for reliable performance.\n')
-                        continue
-                    labels = (('sensitivity','Sensitivity'), ('specificity','Specificity'),
-                              ('accuracy','Accuracy'), ('balanced_accuracy','Balanced accuracy'),
-                              ('mcc','MCC'), ('f1','F1'), ('auroc','AUROC'), ('auprc','AUPRC'))
-                    out.write('    ' + ' | '.join(f"{label}: {display(b.get(k))}" for k,label in labels) + '\n')
-                out.write('Region groups overlap; named-domain metrics apply to cohorts, not individual residues.\n')
-        if row['mane_crossrefs']:
-            out.write(f"MANE cross-references: {display(row['mane_crossrefs'])}\n")
-        if row['uniprot_crossrefs']:
-            out.write(f"UniProt cross-references: {display(row['uniprot_crossrefs'])}\n")
+            out.write('Evidence outside observed calibration range.\n')
         if row['model_score'] is None:
             out.write(f"Model status: {display(row['model_status'])}\n")
         if row['missing_features']:
             out.write(f"Missing features: {display(row['missing_features'])}\n")
-        out.write('\n' + f"{'Feature':24} {'Score':>16}\n" + '-' * 78 + '\n')
+        # Keep the native values visible without mixing them with regional statistics.
+        out.write('\n' + f"{'Feature':24} {'Score':>16}\n")
         for f in features:
             out.write(f"{f:24} {display(row[f]):>16}\n")
+        regions, metrics = row['_regions'], row['_metrics']
+        ident = row['_protein_identity']
+        # Reuse only identical protein-version/sequence/residue and report content.
+        fingerprint = (ident, row['region_annotations'], row['regional_benchmarks'],
+                       row['_provisional_count'], row['_region_status'], tuple(row['_coarse_region_groups']),
+                       metrics[0]['mode'] if metrics else None)
+        out.write('\nREGIONAL AND FUNCTIONAL ANNOTATIONS\n')
+        if all(ident) and fingerprint in seen:
+            out.write(f"Same annotations and regional metrics as {seen[fingerprint]}.\n")
+            continue
+        if all(ident):
+            seen[fingerprint] = key + ' ' + display(row['change'])
+        if row['_region_status'] == 'DISABLED_BY_USER':
+            out.write('Detailed annotations disabled.\n')
+            if row['_coarse_region_groups']:
+                out.write('Panel region categories: ' + display(', '.join(row['_coarse_region_groups'])) + '\n')
+        elif not regions:
+            out.write('No verified functional-region details reported.\n')
+            if row['_coarse_region_groups']:
+                out.write('Panel region categories: ' + display(', '.join(row['_coarse_region_groups'])) + '\n')
+        else:
+            for r in regions:
+                out.write('  ' + display(region_text(r)) + '\n')
+        if row['_provisional_count']:
+            out.write(f"Additional unverified overlaps: {row['_provisional_count']} (JSONL).\n")
+        if metrics:
+            out.write('\nREGIONAL PERFORMANCE | Expanded temporal C cohort | ' + display(metrics[0]['mode']) + '\n')
+            out.write(f"{'Region':30} {'N':>6} {'Sens.':>8} {'Spec.':>8} {'MCC':>8} {'AUROC':>8}\n")
+            for r in metrics:
+                out.write(f"{display(metric_name(r)):30} {r['n']:6d} {r['sensitivity']:8.4f} {r['specificity']:8.4f} {r['mcc']:8.4f} {r['auroc']:8.4f}\n")
+        elif regions:
+            out.write('No reportable matching regional benchmark.\n')
 
 
 def write_reports(records, features, parent):
@@ -201,7 +176,8 @@ def write_reports(records, features, parent):
              (tmp/'summary.txt').open('w', encoding='utf-8', newline='\n') as txt:
             writer = csv.DictWriter(tab, fieldnames=columns(features), delimiter=';')
             writer.writeheader()
-            txt.write('MVaPRed | GRCh38 | Variant Prediction Report\n')
+            txt.write('MVaPRed | GRCh38 | Research Prediction Report\n')
+            seen = {}
             for rec in records:
                 raw.write(json.dumps(rec, allow_nan=False, separators=(',', ':')) + '\n')
                 rows = list(flat_rows(rec, features))
@@ -211,7 +187,7 @@ def write_reports(records, features, parent):
                     counts['missense_contexts'] += row['consequence'] == 'missense'
                     counts['scored_contexts'] += row['model_score'] is not None
                 counts['queries'] += 1
-                write_text(txt, rec, rows, features)
+                write_text(txt, rec, rows, features, seen)
             txt.write('\n' + '=' * 78 + '\nRun totals: ' + ', '.join(f'{k}={v}' for k,v in counts.items()) + '\n')
         tmp.rename(final)
     except BaseException:

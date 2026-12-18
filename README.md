@@ -136,28 +136,94 @@ The console provides a concise analysis summary and the locations of the generat
 
 ### Example Output
 
-A score-only run against the verified local clinical panel was executed for
-the following genomic SNV. The same query is supported through the default
-remote clinical panel:
+MVaPRed supports both score-only and full queries, depending on the user's requirements.
+
+#### 1. Score-only Query
+
+The `--no-regions` option returns pathogenicity predictions and component predictor scores without regional annotations or region-specific benchmark performance.
 
 ```bash
-python mvapred.py --assembly GRCh38 --variant chr11:193112:C:T --no-regions
+python mvapred.py --assembly GRCh38 --variant chr21:25891784:C:A --no-regions
 ```
-
-Selected lines from the actual generated report:
 
 ```text
-Variant: 11:193112:C:T | rsID: -
-ENSG00000188076.3 | R5C | MANE Select
-MVaPRed score (0–100): 13.566688 | Threshold: 45.348504
-Calibrated score (0–1): 0.00060660665 | Threshold: 0.32160674
-Prediction: B/LB | Model: Flexible-Score Model | Scores: 11/12
-Evidence: Moderate benign | LR: 0.0068267606
+Variant: 21:25891784:C:A | rsID: rs63750264
+
+ENSG00000142192.24 | V717F | MANE Select
+Transcript: NM_000484.4 | Protein: NP_000475.1 | Exon: 17
+MVaPRed score (0–100): 54.60915 | Threshold: 45.348504
+Calibrated score (0–1): 0.67690044 | Threshold: 0.32160674
+Prediction: P/LP | Model: Flexible-Score Model | Scores: 12/12
+Evidence: Moderate pathogenic | LR: 13.236617
+
+Feature                             Score
+ESM1b                              -13.08
+GEMME                          -3.6291513
+MutationAssessor_r4             3.6631952
+ThermoMPNN                   -0.064613163
+PROVEAN                             -4.26
+DeMaSk_AASM                       -0.2987
+GPN_Star                          -11.728
+phyloP30way                         1.026
+phastCons30way                          1
+phyloP447way                    8.1090002
+cactus241way                    8.8950005
+RaSP                         -0.029332783
 ```
 
-This example demonstrates output format and missing-score handling, not
-clinical correctness. The complete report includes native component scores
-and source provenance.
+#### 2. Full Query (Default)
+
+The default query provides pathogenicity predictions, native component predictor scores, regional and functional annotations, and region-specific benchmark performance.
+
+```bash
+python mvapred.py --assembly GRCh38 --variant chr21:25891784:C:A
+```
+
+```text
+Variant: 21:25891784:C:A | rsID: rs63750264
+
+ENSG00000142192.24 | V717F | MANE Select
+Transcript: NM_000484.4 | Protein: NP_000475.1 | Exon: 17
+MVaPRed score (0–100): 54.60915 | Threshold: 45.348504
+Calibrated score (0–1): 0.67690044 | Threshold: 0.32160674
+Prediction: P/LP | Model: Flexible-Score Model | Scores: 12/12
+Evidence: Moderate pathogenic | LR: 13.236617
+
+Feature                             Score
+ESM1b                              -13.08
+GEMME                          -3.6291513
+MutationAssessor_r4             3.6631952
+ThermoMPNN                   -0.064613163
+PROVEAN                             -4.26
+DeMaSk_AASM                       -0.2987
+GPN_Star                          -11.728
+phyloP30way                         1.026
+phastCons30way                          1
+phyloP447way                    8.1090002
+cactus241way                    8.8950005
+RaSP                         -0.029332783
+
+REGIONAL AND FUNCTIONAL ANNOTATIONS
+  Domain: APP_amyloid_C [IPR019543] | aa 716-766 | InterPro
+  Member signature: APP_amyloid [PF10515] | aa 716-766 | InterPro
+  Transmembrane: Helical | aa 702-722 | UniProt
+  Region: Interaction with PSEN1 | aa 695-722 | UniProt
+  Turn: TURN | aa 716-718 | UniProt
+  Family: Amyloid_glyco [IPR008155] | aa 10-770, 699-724 | InterPro
+Additional unverified overlaps: 255 (JSONL).
+
+REGIONAL PERFORMANCE | Expanded temporal C cohort | Flexible-Score Model
+Region                              N    Sens.    Spec.      MCC    AUROC
+Domain                           5761   0.8471   0.9752   0.8319   0.9842
+Family                          10017   0.8121   0.9841   0.8197   0.9858
+Member signature                14790   0.8201   0.9863   0.8293   0.9868
+Region                           1717   0.8840   0.9823   0.8828   0.9878
+Transmembrane                     573   0.8556   0.9793   0.8465   0.9912
+```
+
+Regional performance metrics represent empirical model performance across the corresponding regional categories, rather than individual variant prediction confidence.
+
+The complete report also includes source provenance and additional annotation details. These examples demonstrate the functionality and output structure of MVaPRed rather than establishing clinical validity.
 
 ## Data Coverage
 

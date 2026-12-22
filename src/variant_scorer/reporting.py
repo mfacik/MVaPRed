@@ -167,7 +167,13 @@ def write_text(out, record, rows, features, seen):
                 out.write('  ' + display(region_text(r)) + '\n')
         if row['_provisional_count']:
             out.write(f"Additional unverified overlaps: {row['_provisional_count']} (JSONL).\n")
-
+        if metrics:
+            out.write('\nREGIONAL PERFORMANCE | Expanded temporal C cohort | ' + display(model_name(metrics[0]['mode'])) + '\n')
+            out.write(f"{'Region':30} {'N':>6} {'Sens.':>8} {'Spec.':>8} {'MCC':>8} {'AUROC':>8}\n")
+            for r in metrics:
+                out.write(f"{display(metric_name(r)):30} {r['n']:6d} {r['sensitivity']:8.4f} {r['specificity']:8.4f} {r['mcc']:8.4f} {r['auroc']:8.4f}\n")
+        elif regions:
+            out.write('No reportable matching regional benchmark.\n')
 
 def write_reports(records, features, parent):
     """Publish a unique complete run directory only after all exports succeed."""

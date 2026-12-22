@@ -1,4 +1,4 @@
-# MVaPRed - Missense Variant Predictor
+# MVaPRed - Missense Variant pRedictor
 
 ![MVaPRed Workflow](docs/benchmark/figures/workflow/MVaPRed_Workflow.jpeg)
 
@@ -211,14 +211,6 @@ REGIONAL AND FUNCTIONAL ANNOTATIONS
   Turn: TURN | aa 716-718 | UniProt
   Family: Amyloid_glyco [IPR008155] | aa 10-770, 699-724 | InterPro
 Additional unverified overlaps: 255 (JSONL).
-
-REGIONAL PERFORMANCE | Expanded temporal C cohort | Flexible-Score Model
-Region                              N    Sens.    Spec.      MCC    AUROC
-Domain                           5761   0.8471   0.9752   0.8319   0.9842
-Family                          10017   0.8121   0.9841   0.8197   0.9858
-Member signature                14790   0.8201   0.9863   0.8293   0.9868
-Region                           1717   0.8840   0.9823   0.8828   0.9878
-Transmembrane                     573   0.8556   0.9793   0.8465   0.9912
 ```
 
 Regional performance metrics represent empirical model performance across the corresponding regional categories, rather than individual variant prediction confidence.
